@@ -192,6 +192,7 @@ def head(title: str, desc: str, url: str, image: str, extra: str = "", depth: in
 <link rel="alternate" type="application/atom+xml" title="Vivi plugin updates" href="{BASE}/feed.xml">
 <link rel="icon" href="{up}img/vivi.svg">
 <link rel="stylesheet" href="{up}market.css">
+<script defer src="https://stats.talelog.fun/script.js" data-website-id="46fa9b0b-22c5-4c53-8185-b608d1404048" data-domains="plugins.viviplayer.app" data-do-not-track="true"></script>
 {extra}
 </head>
 <body>
