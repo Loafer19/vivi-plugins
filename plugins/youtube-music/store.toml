@@ -4,6 +4,9 @@ categories = ["Music", "Streaming"]
 tags = ["youtube-music", "youtube", "yt-dlp", "playlists", "radio", "downloads"]
 screenshots = ["youtube-music-search", "youtube-music-album", "youtube-music-playing", "youtube-music-downloads", "youtube-music-home"]
 
+# Featured on plugins.viviplayer.app and marked Recommended in Vivi's Browse tab (1 = first).
+featured_rank = 1
+
 [[changelog]]
 version = "1.1.1"
 date = "2026-11-06"

@@ -129,21 +129,28 @@ footer { border-top:1px solid var(--line); color:var(--fg3); font-size:13px; tex
   font-size:clamp(12px, 3cqi, 16px); font-weight:600; }
 .dep-mark small::before { content:"→ "; color:var(--dep); }
 .gallery .thumb.ph { border-radius:var(--r); border:1px solid var(--line); } .gallery .thumb.ph svg { width:96px; height:96px; }
-/* Featured block above the grid (catalog featured_rank): screenshot cards in rank order. Hidden by
-   market.js while a search, category or sort other than the default is active. */
-.featured { margin:8px 0 8px; }
-.featured h2 { display:flex; align-items:center; gap:8px; margin:0 0 14px; font-size:20px; }
-.featured h2 svg { color:var(--accent); }
-.frow { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px; }
-.fcard { border-color:rgba(211,121,24,.35); }
-.fcard .thumb { height:auto; aspect-ratio:16/9; flex:none; }
-.fcard .title h3 { font-size:17px; margin:0; }
-.fcard p { -webkit-line-clamp:2; }
-.chip.feat { color:var(--accent); border-color:rgba(211,121,24,.5); background:var(--accent-bg); display:inline-flex; align-items:center; gap:4px; }
-.chip.feat svg { width:12px; height:12px; }
-@media (max-width:980px) { .frow { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+/* Featured strip above the toolbar (catalog featured_rank): one compact pill per plugin, in rank
+   order, instead of a second row of full cards that the grid below repeats. Hidden by market.js
+   while a search or category filter is active. */
+.featured { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:4px 0 4px; }
+.featured[hidden] { display:none; }
+.feat-label { display:inline-flex; align-items:center; gap:6px; color:var(--accent); font-weight:600; font-size:14px; margin-right:4px; }
+.feat-label svg { width:15px; height:15px; }
+.frow { display:contents; }
+.fpill { display:inline-flex; align-items:center; gap:7px; padding:5px 12px 5px 9px; border-radius:999px; border:1px solid rgba(211,121,24,.35);
+  background:var(--card, #1b1b1b); color:var(--fg); font-size:14px; font-weight:500; }
+.fpill:hover { border-color:var(--accent); text-decoration:none; }
+.fpill .ic { display:inline-flex; color:var(--accent); }
+.fpill .ic svg { width:16px; height:16px; }
+.hero p.how { margin-top:12px; font-size:14px; }
+.hero p.how b { color:var(--fg); }
+/* "How to install" steps on plugin pages */
+.install { margin:24px 0 8px; padding:16px 20px; border:1px solid var(--line); border-radius:var(--r); background:var(--card, #1b1b1b); }
+.install h2 { margin:0 0 8px; font-size:18px; }
+.install ol { margin:0; padding-left:22px; color:var(--fg2); }
+.install li { margin:4px 0; }
+.install li b { color:var(--fg); }
 @media (max-width:760px) {
-  .frow { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:12px; padding-bottom:6px; margin:0 -24px; padding-left:24px; padding-right:24px; scroll-padding:0 24px; }
-  .frow .fcard { flex:0 0 82%; scroll-snap-align:start; }
-  .frow .fcard:hover { transform:none; }
+  .featured { flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; margin:0 -24px; padding-left:24px; padding-right:24px; scrollbar-width:none; }
+  .fpill { flex:none; }
 }

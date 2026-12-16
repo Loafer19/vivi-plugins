@@ -24,6 +24,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_market"
 BASE = "https://plugins.viviplayer.app"
 SITE = "https://viviplayer.app"
+# Links to the main site carry UTM tags, so viviplayer.app sees them as marketplace traffic, not "direct".
+SITE_LINK = SITE + "/?utm_source=plugins.viviplayer.app&amp;utm_medium=referral"
+SITE_INSTALL = SITE + "/?utm_source=plugins.viviplayer.app&amp;utm_medium=referral#install"
 ICONS = ROOT / "docs/site/icons"
 CATEGORIES = ["Music", "Video", "Subtitles", "Streaming", "Integrations", "Tools"]
 CAT_ICON = {"Music": "music", "Video": "film", "Subtitles": "captions", "Streaming": "radio",
@@ -192,6 +195,7 @@ def head(title: str, desc: str, url: str, image: str, extra: str = "", depth: in
 <link rel="alternate" type="application/atom+xml" title="Vivi plugin updates" href="{BASE}/feed.xml">
 <link rel="icon" href="{up}img/vivi.svg">
 <link rel="stylesheet" href="{up}market.css">
+<script defer src="{up}track.js"></script>
 <script defer src="https://stats.talelog.fun/script.js" data-website-id="46fa9b0b-22c5-4c53-8185-b608d1404048" data-domains="plugins.viviplayer.app" data-do-not-track="true"></script>
 {extra}
 </head>
@@ -199,7 +203,7 @@ def head(title: str, desc: str, url: str, image: str, extra: str = "", depth: in
 <header class="nav"><div class="in">
   <a class="brand" href="{up}./"><img src="{up}img/vivi.svg" alt="" width="26" height="26">Vivi plugins</a>
   <nav>
-    <a href="{SITE}/">{icon('house')}<span class="wide">Vivi</span></a>
+    <a href="{SITE_LINK}">{icon('house')}<span class="wide">Vivi</span></a>
     <a href="{up}dev/">{icon("code-xml")}<span class="wide">Developers</span><span class="narrow">Dev</span></a>
     <a href="{up}feed.xml">{icon('rss')}<span class="wide">Updates</span></a>
     <a href="https://github.com/Loafer19/vivi-plugins">{icon('git-fork')}<span class="wide">GitHub</span></a>
@@ -210,7 +214,7 @@ def head(title: str, desc: str, url: str, image: str, extra: str = "", depth: in
 
 
 FOOT = f"""</main>
-<footer>Vivi plugin marketplace · <a href="{SITE}/">viviplayer.app</a> · catalog as <a href="/index.json">index.json</a> ·
+<footer>Vivi plugin marketplace · <a href="{SITE_LINK}">viviplayer.app</a> · catalog as <a href="/index.json">index.json</a> ·
 <a href="/dev/">Developer docs</a> ·
 icons from <a href="https://lucide.dev">Lucide</a> (ISC) · screenshots show <a href="https://durian.blender.org">Sintel</a>, <a href="https://peach.blender.org">Big Buck Bunny</a> and <a href="https://mango.blender.org">Tears of Steel</a> (© Blender Foundation, CC BY 3.0)</footer>
 </body>
@@ -252,20 +256,10 @@ def featured(plugins: list[dict]) -> list[dict]:
                   key=lambda p: (p["featured_rank"], p["name"].lower()))
 
 
-def feat_card(p: dict) -> str:
-    """Card of the Featured block: main screenshot, name, two lines of description, chips."""
-    shots = [s for s in p.get("screenshots", []) if shot_path(s)]
-    thumb = (f'<img class="thumb" src="{shot(shots[0], 'webp')}" alt="{e(p["name"])} screenshot" loading="eager" width="640" height="360">'
-             if shots else f'<div class="thumb ph">{icon(p.get("lucide", "puzzle"))}</div>')
-    cats = "".join(f'<span class="chip">{e(c)}</span>' for c in p.get("categories", []))
-    return f"""<a class="card fcard" href="p/{e(p['id'])}/">
-  {thumb}
-  <div class="body">
-    <div class="title"><span class="ic">{icon(p.get('lucide', 'puzzle'))}</span><h3>{e(p['name'])}</h3></div>
-    <p>{e(p['description'])}</p>
-    <div class="chips"><span class="chip feat">{icon('star')}Featured</span>{cats}</div>
-  </div>
-</a>"""
+def feat_pill(p: dict) -> str:
+    """One entry of the compact Featured strip: icon and name, the description as a tooltip."""
+    return (f'<a class="fpill" href="p/{e(p["id"])}/" title="{e(p["description"])}">'
+            f'<span class="ic">{icon(p.get("lucide", "puzzle"))}</span><span class="nm">{e(p["name"])}</span></a>')
 
 
 def card(p: dict) -> str:
@@ -330,7 +324,7 @@ def page(p: dict) -> str:
     if dep:
         # Kept for older Vivi versions: download only, no "Open in Vivi" (Browse hides it).
         install = f"""<a class="btn ghost" href="{e(p['url'])}">{icon('download')}Download zip ({e(kb(p['size']))})</a>
-<p class="muted small">For Vivi older than {e(dep.get('since', 'the current version'))} only. <a href="{SITE}/#install">Get the latest Vivi</a></p>"""
+<p class="muted small">For Vivi older than {e(dep.get('since', 'the current version'))} only. <a href="{SITE_INSTALL}">Get the latest Vivi</a></p>"""
     elif p.get("kind") == "package":
         install = f"""<a class="btn primary" href="vivi://plugin/{e(pid)}">{icon('external-link')}Open in Vivi</a>
 <a class="btn ghost" href="{e(p['url'])}">{icon('download')}Download zip ({e(kb(p['size']))})</a>
@@ -338,9 +332,27 @@ def page(p: dict) -> str:
 Needs Vivi {e(p.get('min_vivi', ''))} or newer. No Vivi yet? <code>curl -fsSL {SITE}/install.sh | sh</code></p>"""
     elif p.get("kind") == "builtin":
         install = f"""<a class="btn primary" href="vivi://plugin/{e(pid)}">{icon('external-link')}Open in Vivi</a>
-<p class="muted small">Built into Vivi: enable it in Settings → Extensions. <a href="{SITE}/#install">Install Vivi</a></p>"""
+<p class="muted small">Built into Vivi: enable it in Settings → Extensions. <a href="{SITE_INSTALL}">Install Vivi</a></p>"""
     else:
         install = f"""<a class="btn ghost" href="https://github.com/Loafer19/vivi-plugins/tree/master/{e(p.get('source', ''))}">{icon('code-xml')}View the script</a>"""
+    if dep:
+        rb = replaced_by(p)
+        steps_list = [f"This plugin is deprecated{f' and replaced by {e(rb)}' if rb else ''}; see the note above.",
+                      "The zip on this page is kept for older Vivi versions only."]
+    elif p.get("kind") == "package":
+        steps_list = [f'Install <a href="{SITE_INSTALL}">Vivi</a> {e(p.get("min_vivi", ""))} or newer if you do not have it yet.',
+                      f'<b>Open in Vivi</b> above opens this plugin in Settings → Extensions → Browse. Without the link, open Vivi, go to Settings → Extensions → <b>Browse</b> and find <b>{e(p["name"])}</b>.',
+                      "Click <b>Install</b>, review the permissions below and confirm. Vivi downloads the package, checks it against the catalog checksum and installs it."]
+        if p.get("default_enabled") is False:
+            steps_list.append("This plugin is off by default: turn it on in Settings → Extensions → Installed.")
+    elif p.get("kind") == "builtin":
+        steps_list = [f'<a href="{SITE_INSTALL}">Install Vivi</a>: this plugin is built in, there is nothing to download.',
+                      "Open Settings → Extensions → <b>Installed</b> to turn it on or off."]
+    else:
+        steps_list = ["Download the script from the source link above.",
+                      "Put it in <code>~/.config/vivi/scripts/</code>. It shows up as an external plugin with its own toggle in Settings → Extensions."]
+    steps = ('<section class="install" aria-labelledby="install-h"><h2 id="install-h">How to install</h2><ol>'
+             + "".join(f"<li>{s}</li>" for s in steps_list) + "</ol></section>")
     src = f' · <a href="https://github.com/Loafer19/vivi-plugins/tree/master/{e(p["source"])}">source</a>' if p.get("source") else ""
     out += f"""<nav class="crumbs"><a href="../../">All plugins</a> / {e(p['name'])}</nav>
 <section class="phead">
@@ -354,6 +366,7 @@ Needs Vivi {e(p.get('min_vivi', ''))} or newer. No Vivi yet? <code>curl -fsSL {S
   {''.join(f'<span class="chip t">#{e(t)}</span>' for t in p.get('tags', []))}</div>
   <div class="actions">{install}</div></div>
 </section>
+{steps}
 {f'<h2>Screenshots</h2><div class="gallery">{gallery}</div>' if gallery else dep_hero}
 <div class="cols">
 <section><h2>Changelog</h2><ol class="changelog">{cl_html}</ol></section>
@@ -433,11 +446,14 @@ def main() -> None:
     out = head("Vivi plugins – extensions for the Vivi media player", desc, BASE + "/", f"{SITE}/img/og.png",
                f'<script type="application/ld+json">{json.dumps(ld)}</script>')
     feat = featured(plugins)
-    feat_block = (f'<section class="featured" id="featured" aria-labelledby="feat-h"><h2 id="feat-h">{icon("star")}Featured</h2>'
-                  f'<div class="frow">{"".join(feat_card(p) for p in feat)}</div></section>\n') if feat else ""
+    feat_block = (f'<nav class="featured" id="featured" aria-labelledby="feat-h"><span class="feat-label" id="feat-h">{icon("star")}Featured</span>'
+                  f'<div class="frow">{"".join(feat_pill(p) for p in feat)}</div></nav>') if feat else ""
     out += f"""<section class="hero"><h1>Plugins for <span>Vivi</span></h1>
 <p>{len(listed)} extensions. Built-in ones ship with Vivi; downloadable ones install from Settings → Extensions → Browse
-with checksums verified and permissions shown before install.</p></section>
+with checksums verified and permissions shown before install.</p>
+<p class="how"><b>How to install a plugin:</b> open Vivi → Settings → Extensions → <b>Browse</b>, find the plugin,
+click <b>Install</b> and confirm its permissions. Or open a plugin page here and use <b>Open in Vivi</b>.
+<a href="{SITE_INSTALL}">No Vivi yet? Download it</a>.</p></section>
 {feat_block}<div class="toolbar">
   <label class="search">{icon('search')}<input id="q" type="search" placeholder="Search plugins" aria-label="Search plugins"></label>
   <div class="cats" role="group" aria-label="Category"><button type="button" data-cat="" class="on">All</button>{cats}{dep_btn}</div>
@@ -453,6 +469,7 @@ with checksums verified and permissions shown before install.</p></section>
 """ + FOOT
     (OUT / "index.html").write_text(out)
     shutil.copy(ROOT / "docs/marketplace/market.js", OUT / "market.js")
+    shutil.copy(ROOT / "docs/marketplace/track.js", OUT / "track.js")
     for p in plugins:
         d = OUT / "p" / p["id"]
         d.mkdir(parents=True)
