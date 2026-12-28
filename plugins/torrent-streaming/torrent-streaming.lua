@@ -246,8 +246,19 @@ local function is_torrent_file(s)
   return s:lower():match("%.torrent$") ~= nil
 end
 
+-- mpv / Vivi treat "magnet:?..." as a relative path and may prefix the working
+-- directory ("/home/user/magnet:?xt=..."). Strip such a directory prefix.
+local function unwrap_magnet(s)
+  local i = s:lower():find("magnet:?", 1, true)
+  if i and i > 1 then
+    local prev = s:sub(i - 1, i - 1)
+    if prev == "/" or prev == "\\" then return s:sub(i) end
+  end
+  return s
+end
+
 local function classify_input(s)
-  local raw = strip_quotes(s)
+  local raw = unwrap_magnet(strip_quotes(s))
   if raw == "" then return nil, "empty input" end
   if is_magnet(raw) then return "magnet", raw end
   if is_torrent_file(raw) then return "torrent", normalize_torrent_path(raw) end

@@ -130,7 +130,7 @@ default = "3039"
 key = "disable_dht"
 title = "Disable DHT (use trackers only)"
 type = "bool"
-default = false
+default = "false"
 
 [[settings]]
 key = "download_limit_kbps"

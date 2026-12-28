@@ -16,6 +16,12 @@ local k, v = P.classify_input('  "' .. mag .. '"  ')
 T.eq(k, "magnet", "classify quoted magnet")
 T.eq(v, mag, "unquoted magnet")
 
+k, v = P.classify_input("/home/user/magnet:?xt=urn:btih:a201e58e4a72a6782e40b28252aeaee93c3dc187&dn=Big+Buck+Bunny")
+T.eq(k, "magnet", "classify magnet prefixed with working directory")
+T.eq(v, mag, "directory prefix stripped from magnet")
+k = P.classify_input("/home/user/notes-magnet:?x")
+T.eq(k, nil, "magnet not at a path boundary ignored")
+
 k, v = P.classify_input("file:///tmp/My%20Show.torrent")
 T.eq(k, "torrent", "classify file:// torrent")
 T.eq(v, "/tmp/My Show.torrent", "decoded torrent path")
