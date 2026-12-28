@@ -1,0 +1,164 @@
+id = "torrent-streaming"
+name = "Torrent Streaming"
+version = "1.0.0"
+description = "Stream magnet links and .torrent files directly in Vivi with instant HTTP Range seeking, multi-file selection, and Downloads panel progress. Powered by rqbit (downloaded on demand, bound strictly to 127.0.0.1, stopped on exit with no background seeding). By default downloaded files are kept so you can resume playback later; auto-delete on exit is available in settings. General-purpose BitTorrent client with no built-in search or indexers — use only with content you have the right to access."
+author = "Vivi"
+kind = "mpv-lua"
+entry = "torrent-streaming.lua"
+min_vivi = "0.13.0"
+icon = "film"
+lucide = "film"
+permissions = ["network", "filesystem", "subprocess"]
+size_note = "downloads rqbit (~13–36 MB) on first use"
+default_enabled = false
+role = "feature"
+
+[[contributes]]
+point = "downloads"
+label = "Active torrent streams and downloads"
+command = ""
+
+[[contributes]]
+point = "downloads.action"
+label = "Open torrent"
+command = "open-dialog"
+
+[[contributes]]
+point = "downloads.action"
+label = "Stream magnet from clipboard"
+command = "open-clipboard"
+
+[[contributes]]
+point = "palette.command"
+label = "Torrent: open magnet link or .torrent file"
+command = "open-dialog"
+
+[[contributes]]
+point = "palette.command"
+label = "Torrent: stream magnet from clipboard"
+command = "open-clipboard"
+
+[[contributes]]
+point = "palette.command"
+label = "Torrent: show active torrents"
+command = "show"
+
+[[contributes]]
+point = "palette.command"
+label = "Torrent: delete all torrents and cached files"
+command = "clear-cache"
+
+[[contributes]]
+point = "tray.item"
+label = "Open torrent"
+command = "open-dialog"
+
+[[contributes]]
+point = "notify"
+label = "Torrent finished or failed"
+command = ""
+
+[[settings]]
+key = "source_input"
+title = "Magnet link or local .torrent file path"
+type = "text"
+default = ""
+
+[[settings]]
+key = "open"
+title = "Open and stream the magnet link or .torrent file above"
+type = "action"
+label = "Stream"
+
+[[settings]]
+key = "open-clipboard"
+title = "Stream a magnet link or .torrent path from the clipboard (Alt+T)"
+type = "action"
+label = "Stream from clipboard"
+
+[[settings]]
+key = "open-dialog"
+title = "Open the Torrent Streaming browser / file picker dialog"
+type = "action"
+label = "Open browser"
+
+[[settings]]
+key = "show"
+title = "Show active torrents in Downloads (Alt+Shift+T)"
+type = "action"
+label = "Show downloads"
+
+[[settings]]
+key = "folder"
+title = "Download folder (blank: ~/Downloads/Vivi Torrents)"
+type = "text"
+default = ""
+
+[[settings]]
+key = "pick-folder"
+title = "Choose the download folder"
+type = "action"
+label = "Choose…"
+
+[[settings]]
+key = "open-folder"
+title = "Open the download folder"
+type = "action"
+label = "Open folder"
+
+[[settings]]
+key = "cleanup_policy"
+title = "Cleanup policy when exiting Vivi"
+type = "choice"
+options = ["Keep files (resume later)", "Delete on exit"]
+default = "Keep files (resume later)"
+
+[[settings]]
+key = "multi_file_mode"
+title = "When a torrent has multiple media files"
+type = "choice"
+options = ["Ask (file picker)", "Play all as playlist"]
+default = "Ask (file picker)"
+
+[[settings]]
+key = "port"
+title = "Local rqbit HTTP API port (127.0.0.1 only)"
+type = "text"
+default = "3039"
+
+[[settings]]
+key = "disable_dht"
+title = "Disable DHT (use trackers only)"
+type = "bool"
+default = false
+
+[[settings]]
+key = "download_limit_kbps"
+title = "Download speed limit in KB/s (0 = unlimited)"
+type = "text"
+default = "0"
+
+[[settings]]
+key = "upload_limit_kbps"
+title = "Upload speed limit in KB/s (0 = unlimited)"
+type = "text"
+default = "0"
+
+[[settings]]
+key = "rqbit_source"
+title = "rqbit binary source"
+type = "choice"
+options = ["Auto (system if present, else managed)", "Managed", "System"]
+default = "Auto (system if present, else managed)"
+
+[[settings]]
+key = "clear-cache"
+title = "Remove all torrents from rqbit and delete downloaded files"
+type = "action"
+label = "Clear cache"
+
+[[settings]]
+key = "info"
+title = "Show rqbit status, version and server address"
+type = "action"
+label = "Status"
