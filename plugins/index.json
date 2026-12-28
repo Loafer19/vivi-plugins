@@ -1957,7 +1957,43 @@
       "needs": [
         "vivi-remote"
       ],
-      "binaries": []
+      "binaries": [
+        {
+          "name": "vivi-remote",
+          "platform": "linux-x86_64",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.1/vivi-remote-linux-x86_64",
+          "sha256": "6ec0e491ac7c42efb848793fb054ceb3ec8d60b7cfbe23094d8679b1b4fe7e81",
+          "size": 787304
+        },
+        {
+          "name": "vivi-remote",
+          "platform": "linux-aarch64",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.1/vivi-remote-linux-aarch64",
+          "sha256": "18d9d5039cd170a59622f6f1989fdc81ebeb878c6aa92d7fdfd84fab4bbf7631",
+          "size": 725320
+        },
+        {
+          "name": "vivi-remote",
+          "platform": "windows-x86_64",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.1/vivi-remote-windows-x86_64.exe",
+          "sha256": "8f2eab1746b03611d37e56b2799b293fabdfef571db13af839a535e221abfa6d",
+          "size": 485376
+        },
+        {
+          "name": "vivi-remote",
+          "platform": "macos-x86_64",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.1/vivi-remote-macos-x86_64",
+          "sha256": "65e0ff071b58f8820f4a343e09552f870e345d5d191542f6b5bca02ff2ece245",
+          "size": 618568
+        },
+        {
+          "name": "vivi-remote",
+          "platform": "macos-aarch64",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.1/vivi-remote-macos-aarch64",
+          "sha256": "c81ac5de7c1c0336e85d16716066e180861ae4d11a78cbe1a9f665d810368a0b",
+          "size": 619328
+        }
+      ]
     },
     {
       "id": "scene-chapters",
