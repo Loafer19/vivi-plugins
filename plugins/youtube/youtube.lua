@@ -1,5 +1,5 @@
 -- @name YouTube & yt-dlp
--- @version 1.4.0
+-- @version 1.4.2
 -- @author Vivi
 -- @description List, size and download YouTube (and other yt-dlp) videos and playlists.
 --
@@ -213,7 +213,7 @@ end
 
 -- Bytes of a URL (HEAD, following redirects), or nil.
 local function remote_size(url, cb)
-  run({ "curl", "-sIL", url }, function(r)
+  run({ "curl", "-sIL", "--max-time", "15", url }, function(r)
     local n
     for v in (r.stdout or ""):gmatch("[Cc]ontent%-[Ll]ength:%s*(%d+)") do n = tonumber(v) end
     cb(n)
@@ -227,12 +227,12 @@ local function install_managed(cb)
     mkdir(BIN_DIR, function() remote_size(RELEASES .. asset, function(n)
       local tmp = MANAGED .. ".part"
       toast("Downloading yt-dlp" .. (n and (" (" .. human(n) .. ")") or "") .. " from its GitHub releases…", 6)
-      run({ "curl", "-fsSL", "--retry", "2", "-o", tmp, RELEASES .. asset }, function(r)
+      run({ "curl", "-fsSL", "--connect-timeout", "20", "--retry", "2", "-o", tmp, RELEASES .. asset }, function(r)
         if r.status ~= 0 then
           os.remove(tmp)
           return cb(nil, "yt-dlp download failed: " .. (r.stderr or r.error_string or ""))
         end
-        run({ "curl", "-fsSL", RELEASES .. "SHA2-256SUMS" }, function(s)
+        run({ "curl", "-fsSL", "--max-time", "20", RELEASES .. "SHA2-256SUMS" }, function(s)
           local want
           for h, n in (s.stdout or ""):gmatch("(%x+)%s+%*?([^\r\n]+)") do
             if n == asset then want = h:lower() end

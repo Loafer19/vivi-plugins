@@ -5,6 +5,11 @@ tags = ["statistics", "history", "csv"]
 screenshots = ["playback-stats-home-live", "playback-stats-drawer", "playback-stats-player", "playback-stats-days", "playback-stats-extensions", "playback-stats-settings"]
 
 [[changelog]]
+version = "1.2.1"
+date = "2026-12-28"
+notes = "Fixed Windows compatibility: use %APPDATA% when XDG_DATA_HOME is unset, create the data directory with cmd /c mkdir on Windows, remove existing stats.tsv before atomic rename on Windows, and declare subprocess permission."
+
+[[changelog]]
 version = "1.2.0"
 date = "2026-10-25"
 notes = "On Vivi with live plugin content the Home widget shows today's time, the 7-day total, the streak and a native bar per day, and the side-drawer tab shows the totals, top artists and shows and the last 7 days with bars, updated while you play; Alt+S toggles the drawer tab while something plays. The dialog opens read-only there (no search row or per-row play buttons) and the Days view draws real bars instead of block characters. Older Vivi keeps the dialog, toast and OSD panel."

@@ -1,12 +1,12 @@
 id = "torrent-streaming"
 name = "Torrent Streaming"
-version = "1.0.0"
+version = "1.0.1"
 description = "Stream magnet links and .torrent files directly in Vivi with instant HTTP Range seeking, multi-file selection, and Downloads panel progress. Powered by rqbit (downloaded on demand, bound strictly to 127.0.0.1, stopped on exit with no background seeding). By default downloaded files are kept so you can resume playback later; auto-delete on exit is available in settings. General-purpose BitTorrent client with no built-in search or indexers — use only with content you have the right to access."
 author = "Vivi"
 kind = "mpv-lua"
 entry = "torrent-streaming.lua"
 min_vivi = "0.13.0"
-icon = "film"
+icon = "streams"
 lucide = "film"
 permissions = ["network", "filesystem", "subprocess"]
 size_note = "downloads rqbit (~13–36 MB) on first use"
@@ -136,7 +136,7 @@ default = "3039"
 [[settings]]
 key = "disable_dht"
 title = "Disable DHT (use trackers only)"
-type = "bool"
+type = "toggle"
 default = "false"
 
 [[settings]]

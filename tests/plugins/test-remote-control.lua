@@ -75,4 +75,27 @@ for _, c in ipairs(T.calls) do
   if c[2] == "vivi-setting" then np = c[5] end
 end
 T.ok(np and #np == 6, "short pin replaced")
+-- Secrets file (Vivi 0.13+): reads PIN from plugin-data/remote-control/vivi-secrets.json
+local sdir = (os.getenv("XDG_DATA_HOME") or "/tmp") .. "/vivi/plugin-data/remote-control"
+os.execute("mkdir -p '" .. sdir .. "'")
+local sfile = sdir .. "/vivi-secrets.json"
+local fh = assert(io.open(sfile, "w"))
+fh:write('{"pin":"654321"}')
+fh:close()
+P.o.pin = ""
+P.o.secrets = "1:" .. sfile
+T.ok(P.read_secrets(), "read_secrets reads vivi-secrets.json")
+T.eq(P.o.pin, "654321", "PIN loaded from secrets file")
+-- Unexpected secrets file path is rejected.
+P.o.pin = "111111"
+P.o.secrets = "2:/tmp/not-allowed.json"
+T.ok(not P.read_secrets(), "unexpected secrets path rejected")
+T.eq(P.o.pin, "111111", "PIN unchanged when secrets path rejected")
+os.remove(sfile)
+
+-- random_pin tolerates empty/non-numeric pid
+T.props["pid"] = ""
+T.ok(P.random_pin():match("^%d%d%d%d%d%d$"), "random_pin with empty pid")
+T.props["pid"] = nil
+
 T.done("remote-control")

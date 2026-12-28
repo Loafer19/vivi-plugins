@@ -1,6 +1,6 @@
 id = "subtitle-sync"
 name = "Subtitle Auto-Sync"
-version = "1.3.0"
+version = "1.3.1"
 description = "Aligns the current external subtitle to the audio, or in seconds to another subtitle track (Alt+Shift+Y), with alass or ffsubsync in the background, then loads the synced copy saved next to the original and picks it again the next time the file opens. From Vivi 0.13 the manual offset (Z / X, Alt+Z / Alt+X, side panel) belongs to the player; on older Vivi this plugin's Alt+Z / Alt+X keys keep it per file. Uses an installed alass or ffsubsync; otherwise downloads alass on first use (3 MB on Linux x86_64, 26 MB on Windows) and, to read the audio without a system ffmpeg, Vivi's media ffmpeg build (about 15 MB, shared with Chapter Thumbnails)."
 author = "Vivi"
 kind = "mpv-lua"

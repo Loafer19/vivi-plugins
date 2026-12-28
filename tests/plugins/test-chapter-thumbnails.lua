@@ -250,5 +250,7 @@ os.remove(old .. "/scenes.json") -- XDG_DATA_HOME is shared with test-scene-chap
 os.remove(dir .. "/scenes.json")
 -- automatic only with the toggle; the old plugin is told to step aside
 T.ok(not P.opts.scenes, "scenes: automatic detection off by default")
+T.ok(type(T.events["shutdown"]) == "function", "shutdown handler registered")
+T.events["shutdown"]()
 T.set_async(nil)
 T.done("chapter-thumbnails")

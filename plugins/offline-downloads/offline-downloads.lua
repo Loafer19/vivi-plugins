@@ -1,5 +1,5 @@
 -- @name Offline Downloads
--- @version 1.1.4
+-- @version 1.1.7
 -- @author Vivi
 -- @description Download queue for YouTube/yt-dlp sites, direct music files (Jamendo, Internet Archive, …) and radio streams (Vivi plugin package).
 --
@@ -412,7 +412,10 @@ local stop_active
 local function adopt_part(it)
   if it.file and utils.file_info(it.file) then return end
   local final = it.part and it.part:gsub("%.part$", "")
-  if final and utils.file_info(it.part) and os.rename(it.part, final) then it.file = final end
+  if final and utils.file_info(it.part) then
+    if windows and utils.file_info(final) then os.remove(final) end
+    if os.rename(it.part, final) then it.file = final end
+  end
 end
 
 local function remove_recording(it)

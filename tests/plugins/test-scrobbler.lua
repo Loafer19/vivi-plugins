@@ -358,4 +358,6 @@ T.eq(why({ path = "http://radio/live", title = "Song", artist = "A", kind = "str
   "live stream", "live radio skipped")
 T.eq(why({ path = "/m/b.mp3", title = "b.mp3", artist = "", kind = "music", source = "file" }),
   "no artist / title tags", "file name only skipped")
+T.ok(type(T.events["shutdown"]) == "function", "shutdown cleanup handler registered")
+T.events["shutdown"]()
 T.done("scrobbler")

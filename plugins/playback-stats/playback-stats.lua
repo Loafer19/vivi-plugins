@@ -1,5 +1,5 @@
 -- @name Playback Statistics
--- @version 1.2.0
+-- @version 1.2.1
 -- @author Vivi
 -- @description Local watch/listen time statistics (Vivi plugin package).
 --
@@ -26,12 +26,16 @@ end
 -- pkgdir is passed by Vivi (reserved key); declared so mp.options does not warn about it.
 local o = { days = 7, record = true, pkgdir = "" }
 
+local windows = package.config:sub(1, 1) == "\\"
+local sep = windows and "\\" or "/"
 local home = os.getenv("HOME") or os.getenv("USERPROFILE") or "."
 local data = os.getenv("XDG_DATA_HOME")
-if not data or data == "" then data = home .. "/.local/share" end
-local dir = data .. "/vivi/plugin-data/playback-stats"
-local file = dir .. "/stats.tsv"
-local export_path = home .. "/vivi-stats.csv"
+if not data or data == "" then
+  data = windows and (os.getenv("APPDATA") or home) or (home .. "/.local/share")
+end
+local dir = data .. sep .. "vivi" .. sep .. "plugin-data" .. sep .. "playback-stats"
+local file = dir .. sep .. "stats.tsv"
+local export_path = home .. sep .. "vivi-stats.csv"
 
 local rows = {} -- key "date\tkind\tartist\ttitle" -> seconds
 local dirty = false
@@ -60,7 +64,12 @@ end
 
 local function save()
   if not dirty then return end
-  utils.subprocess({ args = { "mkdir", "-p", dir }, playback_only = false })
+  if windows then
+    local wp = dir:gsub("/", "\\")
+    utils.subprocess({ args = { "cmd", "/c", 'if not exist "' .. wp .. '" mkdir "' .. wp .. '"' }, playback_only = false })
+  else
+    utils.subprocess({ args = { "mkdir", "-p", dir }, playback_only = false })
+  end
   local tmp = file .. ".tmp"
   local f = io.open(tmp, "w")
   if not f then return end
@@ -69,6 +78,7 @@ local function save()
     f:write(string.format("%s\t%d\t%s\t%s\t%s\n", d, math.floor(s + 0.5), k, a, t))
   end
   f:close()
+  if windows then os.remove(file) end
   os.rename(tmp, file)
   dirty = false
 end

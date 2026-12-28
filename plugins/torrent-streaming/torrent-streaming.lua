@@ -1,5 +1,5 @@
 -- @name Torrent Streaming
--- @version 1.0.0
+-- @version 1.0.1
 -- @author Vivi
 -- @description Stream magnet links and .torrent files via a local rqbit helper (127.0.0.1).
 --
@@ -179,7 +179,8 @@ end
 local function mkdir(path, cb)
   if utils.file_info(path) then return cb(true) end
   if windows then
-    run({ "cmd", "/c", "mkdir", path }, function(r) cb(r.status == 0) end)
+    local wp = path:gsub("/", "\\")
+    run({ "cmd", "/c", 'if not exist "' .. wp .. '" mkdir "' .. wp .. '"' }, function(r) cb(r.status == 0) end)
   else
     run({ "mkdir", "-p", path }, function(r) cb(r.status == 0) end)
   end
@@ -399,7 +400,7 @@ local function install_managed(cb)
       remote_size(url, function(sz)
         local tmp = MANAGED .. ".part"
         toast("Downloading rqbit " .. RQBIT_TAG .. (sz and (" (" .. human(sz) .. ")") or "") .. "…", 8)
-        run({ "curl", "-fsSL", "--retry", "2", "-o", tmp, url }, function(r)
+        run({ "curl", "-fsSL", "--connect-timeout", "20", "--retry", "2", "-o", tmp, url }, function(r)
           if r.status ~= 0 then
             os.remove(tmp)
             return cb(nil, "rqbit download failed: " .. trim(r.stderr or "curl error"))

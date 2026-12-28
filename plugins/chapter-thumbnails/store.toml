@@ -7,6 +7,11 @@ screenshots = ["chapter-thumbnails-player", "chapter-thumbnails-scenes", "chapte
 featured_rank = 3
 
 [[changelog]]
+version = "1.2.2"
+date = "2026-12-28"
+notes = "Abort inflight ffmpeg thumbnail extraction and scene-detection subprocesses on mpv shutdown, and add timeouts to managed ffmpeg downloads."
+
+[[changelog]]
 version = "1.2.1"
 date = "2026-11-06"
 notes = "Video menu: \"Detect scene chapters\" only for local videos. The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before."

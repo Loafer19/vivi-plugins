@@ -2238,6 +2238,7 @@ local function write_own(st, entries, cover)
   if not f then return nil, "Cannot write to " .. dir end
   f:write(M.m3u(st.name, st.src, entries))
   f:close()
+  if windows then os.remove(path) end
   local ok, err = os.rename(tmp, path)
   if not ok then os.remove(tmp) return nil, err end
   if cover then

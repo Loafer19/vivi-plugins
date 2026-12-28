@@ -5,6 +5,11 @@ tags = ["download", "offline", "queue", "yt-dlp", "radio", "jamendo", "archive.o
 screenshots = ["offline-downloads-panel"]
 
 [[changelog]]
+version = "1.1.7"
+date = "2026-12-28"
+notes = "Fixed Windows rename when finalizing a stopped .part recording over an existing file."
+
+[[changelog]]
 version = "1.1.6"
 date = "2026-11-06"
 notes = "Player menu: \"Download for offline\" only while a stream plays. The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before."
