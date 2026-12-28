@@ -1,0 +1,9 @@
+# Marketplace listing (plugins.viviplayer.app). Not part of the package zip,
+# so editing it needs no new plugin version.
+categories = ["Streaming", "Video"]
+tags = ["torrent", "magnet", "bittorrent", "rqbit", "streaming"]
+
+[[changelog]]
+version = "1.0.0"
+date = "2026-12-28"
+notes = "First release: stream magnet links and .torrent files via rqbit (bound to 127.0.0.1), HTTP Range seeking, multi-file picker dialog, Downloads panel progress with pause/resume/cancel/discard, persistent resume across restarts, and configurable cleanup policy."
