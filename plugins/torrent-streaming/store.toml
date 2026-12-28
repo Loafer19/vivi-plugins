@@ -2,6 +2,7 @@
 # so editing it needs no new plugin version.
 categories = ["Streaming", "Video"]
 tags = ["torrent", "magnet", "bittorrent", "rqbit", "streaming"]
+screenshots = ["torrent-streaming-dialog", "torrent-streaming-files"]
 
 [[changelog]]
 version = "1.0.1"
