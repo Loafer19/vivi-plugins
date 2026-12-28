@@ -797,7 +797,7 @@
       "id": "chapter-thumbnails",
       "name": "Chapters & Previews",
       "description": "Thumbnail preview while hovering the seek bar and a picture for every chapter in the Chapters tab, generated in the background and cached per file. Optional scene chapters for videos without chapters (ffmpeg scene detection, Alt+J; merged with SponsorBlock chapters). Alt+H lists the chapters. Uses your ffmpeg; without one it downloads Vivi's media ffmpeg build once (about 15 MB, shared with Subtitle Auto-Sync).",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "author": "Vivi",
       "icon": "chapters",
       "lucide": "gallery-horizontal-end",
@@ -811,9 +811,9 @@
         "subprocess"
       ],
       "source": "plugins/chapter-thumbnails",
-      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-chapter-thumbnails-v1.2.1/chapter-thumbnails-1.2.1.zip",
-      "sha256": "8cd52e486761cddbf2373505616dedc6a2d3940a5b973d295123db0722ff573d",
-      "size": 51710,
+      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-chapter-thumbnails-v1.2.2/chapter-thumbnails-1.2.2.zip",
+      "sha256": "9bc00ae59ed34fb02239c5ba44f25984565c6d2337067b17a13349494a003279",
+      "size": 51896,
       "settings": [
         {
           "key": "seekbar",
@@ -964,10 +964,15 @@
       "featured_rank": 3,
       "changelog": [
         {
+          "version": "1.2.2",
+          "date": "2026-12-28",
+          "notes": "Abort inflight ffmpeg thumbnail extraction and scene-detection subprocesses on mpv shutdown, and add timeouts to managed ffmpeg downloads.",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-chapter-thumbnails-v1.2.2/chapter-thumbnails-1.2.2.zip"
+        },
+        {
           "version": "1.2.1",
           "date": "2026-11-06",
-          "notes": "Video menu: \"Detect scene chapters\" only for local videos. The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before.",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-chapter-thumbnails-v1.2.1/chapter-thumbnails-1.2.1.zip"
+          "notes": "Video menu: \"Detect scene chapters\" only for local videos. The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before."
         },
         {
           "version": "1.2.0",
@@ -996,7 +1001,7 @@
       "id": "cut-export",
       "name": "Cut & Export Clip",
       "description": "Cut a fragment of the current file into a new file: set In / Out (Alt+[ / Alt+]) or reuse the A-B loop points, then export (Alt+W) by fast lossless stream copy or a frame-accurate re-encode, or save just its audio track losslessly (Alt+Shift+W). Never replaces an existing file; progress, Cancel and Retry in Vivi's Downloads panel (Vivi 0.13+). Uses your ffmpeg; without one it downloads Vivi's media ffmpeg build once (about 15 MB, shared with Chapter Thumbnails and Subtitle Auto-Sync; it re-encodes audio only, video re-encoding needs a system ffmpeg).",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "author": "Vivi",
       "icon": "chapters",
       "lucide": "scissors",
@@ -1010,9 +1015,9 @@
         "subprocess"
       ],
       "source": "plugins/cut-export",
-      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-cut-export-v1.1.2/cut-export-1.1.2.zip",
-      "sha256": "d30fcbfa986b7ada553562747bf2e7985f6f2d206fa13fb53aeeee6a6d5c715a",
-      "size": 35279,
+      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-cut-export-v1.1.3/cut-export-1.1.3.zip",
+      "sha256": "0f5f4098b93d4043fe2898e5b682a105e926cd5cf211658dcecada769211787e",
+      "size": 35326,
       "settings": [
         {
           "key": "in",
@@ -1121,10 +1126,15 @@
       ],
       "changelog": [
         {
+          "version": "1.1.3",
+          "date": "2026-12-28",
+          "notes": "Added network timeouts to managed ffmpeg downloads so stalled connections cannot hang.",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-cut-export-v1.1.3/cut-export-1.1.3.zip"
+        },
+        {
           "version": "1.1.2",
           "date": "2026-11-06",
-          "notes": "Player menu: \"Set clip start / end here\" only for local files. The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before.",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-cut-export-v1.1.2/cut-export-1.1.2.zip"
+          "notes": "Player menu: \"Set clip start / end here\" only for local files. The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before."
         },
         {
           "version": "1.1.1",
@@ -1528,7 +1538,7 @@
       "id": "offline-downloads",
       "name": "Offline Downloads",
       "description": "A download queue for offline listening and watching: YouTube and other yt-dlp sites, direct music files (Jamendo, Internet Archive and any audio/video link) and radio streams recorded for a set time. Pending / active / paused / done / failed list with pause, cancel and retry, progress and a download folder. Paste a URL or press Alt+D with one in the clipboard. Downloads no tools of its own: it uses curl and your yt-dlp, or the copy the YouTube & yt-dlp plugin manages.",
-      "version": "1.1.6",
+      "version": "1.1.7",
       "author": "Vivi",
       "icon": "download",
       "lucide": "download",
@@ -1542,9 +1552,9 @@
         "subprocess"
       ],
       "source": "plugins/offline-downloads",
-      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-offline-downloads-v1.1.6/offline-downloads-1.1.6.zip",
-      "sha256": "1e6fc163c14cf448f057d7f22dd940c0534db5b45bba236ac62c04f5c0c7b96c",
-      "size": 51724,
+      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-offline-downloads-v1.1.7/offline-downloads-1.1.7.zip",
+      "sha256": "21b82d5d41bc844f60a40f72ad351ba797858c47ff5b7aa51dd7b3b1a4f8637c",
+      "size": 51806,
       "settings": [
         {
           "key": "url",
@@ -1683,10 +1693,15 @@
       ],
       "changelog": [
         {
+          "version": "1.1.7",
+          "date": "2026-12-28",
+          "notes": "Fixed Windows rename when finalizing a stopped .part recording over an existing file.",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-offline-downloads-v1.1.7/offline-downloads-1.1.7.zip"
+        },
+        {
           "version": "1.1.6",
           "date": "2026-11-06",
-          "notes": "Player menu: \"Download for offline\" only while a stream plays. The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before.",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-offline-downloads-v1.1.6/offline-downloads-1.1.6.zip"
+          "notes": "Player menu: \"Download for offline\" only while a stream plays. The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before."
         },
         {
           "version": "1.1.5",
@@ -1730,7 +1745,7 @@
       "id": "playback-stats",
       "name": "Playback Statistics",
       "description": "Counts time watched and listened per day, with top artists and shows, today / 7 / 30 / 365-day totals and your day streak. Kept locally in a small TSV file; Alt+S shows a summary, pause recording, export as CSV or clear any time.",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "author": "Vivi",
       "icon": "stats",
       "lucide": "chart-column",
@@ -1739,12 +1754,13 @@
       "default_enabled": true,
       "min_vivi": "0.9.0",
       "permissions": [
-        "filesystem"
+        "filesystem",
+        "subprocess"
       ],
       "source": "plugins/playback-stats",
-      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-playback-stats-v1.2.0/playback-stats-1.2.0.zip",
-      "sha256": "a66e3c6ee84d08905f1e31b8527c5cd28406f2d58f0eaecd770570902f8a50a0",
-      "size": 34533,
+      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-playback-stats-v1.2.1/playback-stats-1.2.1.zip",
+      "sha256": "ab742a2f9384e43a948d4c35bdb7a8d4f20243b265cf9c5767a0a7738be86111",
+      "size": 34954,
       "settings": [
         {
           "key": "record",
@@ -1804,10 +1820,15 @@
       ],
       "changelog": [
         {
+          "version": "1.2.1",
+          "date": "2026-12-28",
+          "notes": "Fixed Windows compatibility: use %APPDATA% when XDG_DATA_HOME is unset, create the data directory with cmd /c mkdir on Windows, remove existing stats.tsv before atomic rename on Windows, and declare subprocess permission.",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-playback-stats-v1.2.1/playback-stats-1.2.1.zip"
+        },
+        {
           "version": "1.2.0",
           "date": "2026-10-25",
-          "notes": "On Vivi with live plugin content the Home widget shows today's time, the 7-day total, the streak and a native bar per day, and the side-drawer tab shows the totals, top artists and shows and the last 7 days with bars, updated while you play; Alt+S toggles the drawer tab while something plays. The dialog opens read-only there (no search row or per-row play buttons) and the Days view draws real bars instead of block characters. Older Vivi keeps the dialog, toast and OSD panel.",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-playback-stats-v1.2.0/playback-stats-1.2.0.zip"
+          "notes": "On Vivi with live plugin content the Home widget shows today's time, the 7-day total, the streak and a native bar per day, and the side-drawer tab shows the totals, top artists and shows and the last 7 days with bars, updated while you play; Alt+S toggles the drawer tab while something plays. The dialog opens read-only there (no search row or per-row play buttons) and the Days view draws real bars instead of block characters. Older Vivi keeps the dialog, toast and OSD panel."
         },
         {
           "version": "1.1.0",
@@ -1835,7 +1856,7 @@
       "id": "remote-control",
       "name": "Remote Control",
       "description": "Control Vivi from your phone: a dark, touch-friendly web page with cover art, seek, play/pause/next, volume and mute, speed, audio and subtitle tracks, chapters, the queue, library search, fullscreen, open URL, play next and a sleep timer, updated live. Pair by scanning a QR code; PIN protected and local-network only by default. Installs to the home screen. Ships a small native helper (vivi-remote) that serves the page.",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "author": "Vivi",
       "icon": "remote",
       "lucide": "smartphone",
@@ -1845,12 +1866,13 @@
       "min_vivi": "0.9.1",
       "permissions": [
         "network",
+        "filesystem",
         "subprocess"
       ],
       "source": "plugins/remote-control",
-      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.0/remote-control-1.3.0.zip",
-      "sha256": "1ce46136913afd4edffc93e6ccc141b29ba71ceeabfc4069f8f819bfd9e81bc6",
-      "size": 14629,
+      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.1/remote-control-1.3.1.zip",
+      "sha256": "46aeca7802dd2a58529e2cd674a6857bf25d8ca8547d801a5a5a8f60041a4873",
+      "size": 15647,
       "settings": [
         {
           "key": "port",
@@ -1906,10 +1928,15 @@
       "featured_rank": 5,
       "changelog": [
         {
+          "version": "1.3.1",
+          "date": "2026-12-28",
+          "notes": "Read the PIN from Vivi's private secrets file on Vivi 0.13+ (secrets_file = true, keeping it out of mpv logs; older Vivi keeps script-opts), declared filesystem permission, and hardened random_pin() against nil pid or short /dev/urandom reads.",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.1/remote-control-1.3.1.zip"
+        },
+        {
           "version": "1.3.0",
           "date": "2026-10-26",
-          "notes": "The phone page's sleep timer is now Vivi's own (Vivi 0.14+): the same timer as the side panel, the top-bar moon and AI agents, with Vivi's volume fade-out, so setting it on the phone shows in Vivi and the other way round; a timer set in Vivi to the end of the chapter or after N items shows on the phone too. Older Vivi keeps the helper's own timer.",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.0/remote-control-1.3.0.zip"
+          "notes": "The phone page's sleep timer is now Vivi's own (Vivi 0.14+): the same timer as the side panel, the top-bar moon and AI agents, with Vivi's volume fade-out, so setting it on the phone shows in Vivi and the other way round; a timer set in Vivi to the end of the chapter or after N items shows on the phone too. Older Vivi keeps the helper's own timer."
         },
         {
           "version": "1.2.0",
@@ -1930,43 +1957,7 @@
       "needs": [
         "vivi-remote"
       ],
-      "binaries": [
-        {
-          "name": "vivi-remote",
-          "platform": "linux-x86_64",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.0/vivi-remote-linux-x86_64",
-          "sha256": "5f263f83a1c32dd146e78ad6d985b92f1b2fb5fdad26b6d0468b13914292a34c",
-          "size": 787296
-        },
-        {
-          "name": "vivi-remote",
-          "platform": "linux-aarch64",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.0/vivi-remote-linux-aarch64",
-          "sha256": "26de940af8cb5fd2c22244dbd6c915095a3da10dc8b8875f4a7cb48a6de5ea5c",
-          "size": 725336
-        },
-        {
-          "name": "vivi-remote",
-          "platform": "windows-x86_64",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.0/vivi-remote-windows-x86_64.exe",
-          "sha256": "4fec3639b09644cebc0796a7c98315075b2408fdf2d4da45e6067c5cd90a03b3",
-          "size": 484864
-        },
-        {
-          "name": "vivi-remote",
-          "platform": "macos-x86_64",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.0/vivi-remote-macos-x86_64",
-          "sha256": "19cfacc44f73ff293048f71628f6e2de9e65870c3e31c435437ce82f4dd09e92",
-          "size": 618536
-        },
-        {
-          "name": "vivi-remote",
-          "platform": "macos-aarch64",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-remote-control-v1.3.0/vivi-remote-macos-aarch64",
-          "sha256": "3bfe96678f60f91d69d5e06b451700cac9240b26b4a7a8f80a549e5fd610e532",
-          "size": 602800
-        }
-      ]
+      "binaries": []
     },
     {
       "id": "scene-chapters",
@@ -2078,7 +2069,7 @@
       "id": "scrobbler",
       "name": "Scrobbler (Last.fm & ListenBrainz)",
       "description": "Sends what you listen to to Last.fm and/or ListenBrainz: now playing when a track starts and a scrobble after half the track or 4 minutes. Offline scrobbles are queued and sent later; love the playing track with Alt+L; podcasts, audiobooks and chosen folders are skipped. Needs your ListenBrainz user token, or your Last.fm API key + shared secret (free) and one browser authorisation.",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "author": "Vivi",
       "icon": "scrobble",
       "lucide": "radio-tower",
@@ -2088,12 +2079,13 @@
       "min_vivi": "0.9.0",
       "permissions": [
         "network",
+        "filesystem",
         "subprocess"
       ],
       "source": "plugins/scrobbler",
-      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-scrobbler-v1.2.0/scrobbler-1.2.0.zip",
-      "sha256": "fcbdc983c82df239928af644472b6c96454736aa46d3af5f83a179eeb67ee5d7",
-      "size": 50401,
+      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-scrobbler-v1.2.1/scrobbler-1.2.1.zip",
+      "sha256": "11db6a439538bcb526afd99fd874bf56afe108ea9344f946bbff8cc1969df2de",
+      "size": 50751,
       "settings": [
         {
           "key": "token",
@@ -2203,10 +2195,15 @@
       ],
       "changelog": [
         {
+          "version": "1.2.1",
+          "date": "2026-12-28",
+          "notes": "Declared filesystem permission to match queue/session/secrets file usage, and added shutdown cleanup to abort inflight curl requests and wipe temporary credential config files.",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-scrobbler-v1.2.1/scrobbler-1.2.1.zip"
+        },
+        {
           "version": "1.2.0",
           "date": "2026-10-20",
-          "notes": "Love the playing track (Alt+L) on Last.fm and ListenBrainz; skip podcasts, audiobooks (.m4b) and chosen folders; repeat one counts every play; Connect Last.fm finishes by itself once you allow access, plus Disconnect; Status checks the ListenBrainz token and says why a file is not scrobbled; streams described by music packages (YouTube Music) are scrobbled; album artist, track number and MusicBrainz release / artist ids are sent. Privacy: the Last.fm session key moves out of Vivi's config into a private 0600 file, tokens no longer appear on curl's command line or in mpv's log, queue files are 0600, and the ListenBrainz token is only sent over https. Fixes: a wrong Last.fm secret or API key no longer deletes the offline queue, one rejected listen no longer drops a whole batch, messages are Vivi toasts instead of mpv's hidden OSD, the Last.fm session survives restarts on Vivi 0.9.0, MD5 works on Lua 5.1 builds without the bit library, and the needless filesystem permission is gone. On Vivi 0.13+: track data comes from Vivi's shared now-playing track (tags, library and music-package metadata merged; no own copy of vivi-media-meta), secret settings come from a private file instead of mpv's script-opts (which mpv logs), and live radio is not scrobbled.",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-scrobbler-v1.2.0/scrobbler-1.2.0.zip"
+          "notes": "Love the playing track (Alt+L) on Last.fm and ListenBrainz; skip podcasts, audiobooks (.m4b) and chosen folders; repeat one counts every play; Connect Last.fm finishes by itself once you allow access, plus Disconnect; Status checks the ListenBrainz token and says why a file is not scrobbled; streams described by music packages (YouTube Music) are scrobbled; album artist, track number and MusicBrainz release / artist ids are sent. Privacy: the Last.fm session key moves out of Vivi's config into a private 0600 file, tokens no longer appear on curl's command line or in mpv's log, queue files are 0600, and the ListenBrainz token is only sent over https. Fixes: a wrong Last.fm secret or API key no longer deletes the offline queue, one rejected listen no longer drops a whole batch, messages are Vivi toasts instead of mpv's hidden OSD, the Last.fm session survives restarts on Vivi 0.9.0, MD5 works on Lua 5.1 builds without the bit library, and the needless filesystem permission is gone. On Vivi 0.13+: track data comes from Vivi's shared now-playing track (tags, library and music-package metadata merged; no own copy of vivi-media-meta), secret settings come from a private file instead of mpv's script-opts (which mpv logs), and live radio is not scrobbled."
         },
         {
           "version": "1.1.0",
@@ -2229,7 +2226,7 @@
       "id": "sponsorblock",
       "name": "SponsorBlock",
       "description": "Skips sponsor, intro, self-promotion and other segments in YouTube videos using the crowd-sourced SponsorBlock database: segments as chapters on the seek bar, skip / ask / off per category, and muting where a segment is marked for muting. In Vivi 0.13+ the segments appear on the player's one Skip button (Skip sponsor, Undo, Alt+K / Alt+Shift+K). Also works for videos the YouTube plugin adds or downloads.",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "author": "Vivi",
       "icon": "skip",
       "lucide": "badge-dollar-sign",
@@ -2242,9 +2239,9 @@
         "subprocess"
       ],
       "source": "plugins/sponsorblock",
-      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-sponsorblock-v1.3.1/sponsorblock-1.3.1.zip",
-      "sha256": "b66f5ecbc1b62b4dc338c8e2d8a292e6767c2defe10411c9fde0ecc11af59e13",
-      "size": 21436,
+      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-sponsorblock-v1.3.2/sponsorblock-1.3.2.zip",
+      "sha256": "becd9e1dbcc2c43b76dca86ccca0be7d62af9770389f933fab65a03879c62a91",
+      "size": 21737,
       "settings": [
         {
           "key": "categories",
@@ -2323,10 +2320,15 @@
       "featured_rank": 4,
       "changelog": [
         {
+          "version": "1.3.2",
+          "date": "2026-12-28",
+          "notes": "Abort stale SponsorBlock curl requests when switching files or shutting down mpv.",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-sponsorblock-v1.3.2/sponsorblock-1.3.2.zip"
+        },
+        {
           "version": "1.3.1",
           "date": "2026-11-06",
-          "notes": "Player menu: \"Undo SponsorBlock skip\" only after a skip or mute (or while Vivi's Skip button has the segments). The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before.",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-sponsorblock-v1.3.1/sponsorblock-1.3.1.zip"
+          "notes": "Player menu: \"Undo SponsorBlock skip\" only after a skip or mute (or while Vivi's Skip button has the segments). The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before."
         },
         {
           "version": "1.3.0",
@@ -2359,7 +2361,7 @@
       "id": "subtitle-sync",
       "name": "Subtitle Auto-Sync",
       "description": "Aligns the current external subtitle to the audio, or in seconds to another subtitle track (Alt+Shift+Y), with alass or ffsubsync in the background, then loads the synced copy saved next to the original and picks it again the next time the file opens. From Vivi 0.13 the manual offset (Z / X, Alt+Z / Alt+X, side panel) belongs to the player; on older Vivi this plugin's Alt+Z / Alt+X keys keep it per file. Uses an installed alass or ffsubsync; otherwise downloads alass on first use (3 MB on Linux x86_64, 26 MB on Windows) and, to read the audio without a system ffmpeg, Vivi's media ffmpeg build (about 15 MB, shared with Chapter Thumbnails).",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "author": "Vivi",
       "icon": "subtitles",
       "lucide": "captions",
@@ -2373,9 +2375,9 @@
         "subprocess"
       ],
       "source": "plugins/subtitle-sync",
-      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-subtitle-sync-v1.3.0/subtitle-sync-1.3.0.zip",
-      "sha256": "d4a5a95fd54ddc9143a6e50f4a92d8005b345ed2ddb61f6cadc4ac65ded5d4ea",
-      "size": 41624,
+      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-subtitle-sync-v1.3.1/subtitle-sync-1.3.1.zip",
+      "sha256": "cc9fa53733143144efa6779a49605abf2ec9dbf76a6abe7634ce723072020790",
+      "size": 41868,
       "settings": [
         {
           "key": "tool",
@@ -2454,10 +2456,15 @@
       ],
       "changelog": [
         {
+          "version": "1.3.1",
+          "date": "2026-12-28",
+          "notes": "Abort an active alass / ffsubsync subprocess on mpv shutdown, and add timeouts to managed tool downloads.",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-subtitle-sync-v1.3.1/subtitle-sync-1.3.1.zip"
+        },
+        {
           "version": "1.3.0",
           "date": "2026-10-20",
-          "notes": "Sync to another subtitle track (Alt+Shift+Y): the secondary subtitle or another text track of the file, in seconds instead of minutes. The synced copy is picked again when the file opens with the original selected. The toast says how far the subtitle moved; a manual offset left over from the original is reset. Re-syncing starts from the original file, a re-sync replaces the loaded copy instead of adding another track, and the copy keeps the original's name and language. ffsubsync works with Vivi's ffmpeg build too. Messages show once, as Vivi toasts. On Vivi 0.13+, which keeps the per-file offset itself, the plugin binds no offset keys and keeps no offsets.json; offsets saved here earlier are imported by Vivi once.",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-subtitle-sync-v1.3.0/subtitle-sync-1.3.0.zip"
+          "notes": "Sync to another subtitle track (Alt+Shift+Y): the secondary subtitle or another text track of the file, in seconds instead of minutes. The synced copy is picked again when the file opens with the original selected. The toast says how far the subtitle moved; a manual offset left over from the original is reset. Re-syncing starts from the original file, a re-sync replaces the loaded copy instead of adding another track, and the copy keeps the original's name and language. ffsubsync works with Vivi's ffmpeg build too. Messages show once, as Vivi toasts. On Vivi 0.13+, which keeps the per-file offset itself, the plugin binds no offset keys and keeps no offsets.json; offsets saved here earlier are imported by Vivi once."
         },
         {
           "version": "1.2.0",
@@ -2491,9 +2498,9 @@
       "id": "torrent-streaming",
       "name": "Torrent Streaming",
       "description": "Stream magnet links and .torrent files directly in Vivi with instant HTTP Range seeking, multi-file selection, and Downloads panel progress. Powered by rqbit (downloaded on demand, bound strictly to 127.0.0.1, stopped on exit with no background seeding). By default downloaded files are kept so you can resume playback later; auto-delete on exit is available in settings. General-purpose BitTorrent client with no built-in search or indexers — use only with content you have the right to access.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "Vivi",
-      "icon": "film",
+      "icon": "streams",
       "lucide": "film",
       "kind": "package",
       "runtime": "mpv-lua",
@@ -2505,9 +2512,9 @@
         "subprocess"
       ],
       "source": "plugins/torrent-streaming",
-      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-torrent-streaming-v1.0.0/torrent-streaming-1.0.0.zip",
-      "sha256": "52c3582afa2bc68071be3e1016c19d7a25127a96989b852e9fd26e9856e8fad1",
-      "size": 53377,
+      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-torrent-streaming-v1.0.1/torrent-streaming-1.0.1.zip",
+      "sha256": "324fa9c3381552c9d2aad4c4ee1b226e2a04591880709be778f17963ab0d500f",
+      "size": 53680,
       "settings": [
         {
           "key": "source_input",
@@ -2586,7 +2593,7 @@
         {
           "key": "disable_dht",
           "title": "Disable DHT (use trackers only)",
-          "type": "bool",
+          "type": "toggle",
           "default": "false"
         },
         {
@@ -2636,12 +2643,21 @@
         "rqbit",
         "streaming"
       ],
+      "screenshots": [
+        "torrent-streaming-dialog",
+        "torrent-streaming-files"
+      ],
       "changelog": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-28",
+          "notes": "Fixed Disable DHT setting type so it appears in Vivi's Extensions UI, switched manifest icon to streams, fixed Windows directory creation for forward-slash paths, and added a connect timeout to rqbit downloads.",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-torrent-streaming-v1.0.1/torrent-streaming-1.0.1.zip"
+        },
         {
           "version": "1.0.0",
           "date": "2026-12-28",
-          "notes": "First release: stream magnet links and .torrent files via rqbit (bound to 127.0.0.1), HTTP Range seeking, multi-file picker dialog, Downloads panel progress with pause/resume/cancel/discard, persistent resume across restarts, and configurable cleanup policy.",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-torrent-streaming-v1.0.0/torrent-streaming-1.0.0.zip"
+          "notes": "First release: stream magnet links and .torrent files via rqbit (bound to 127.0.0.1), HTTP Range seeking, multi-file picker dialog, Downloads panel progress with pause/resume/cancel/discard, persistent resume across restarts, and configurable cleanup policy."
         }
       ],
       "size_note": "downloads rqbit (~13–36 MB) on first use"
@@ -2650,7 +2666,7 @@
       "id": "youtube",
       "name": "YouTube & yt-dlp",
       "description": "Search YouTube or open a video, playlist or channel link in Vivi's own dialog, see the estimated size of each quality, then play, queue or download it (video or audio only) with progress in the Downloads panel. Needs Vivi 0.13 or newer. Uses your system yt-dlp and ffmpeg, or downloads verified copies: yt-dlp (18–40 MB) on first use, Vivi's minimal ffmpeg (about 6 MB) only for merging or audio conversion.",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "author": "Vivi",
       "icon": "youtube",
       "lucide": "youtube",
@@ -2664,9 +2680,9 @@
         "subprocess"
       ],
       "source": "plugins/youtube",
-      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-youtube-v1.4.1/youtube-1.4.1.zip",
-      "sha256": "39555b7c2fa2ad0f367b1e5f86142fd04c75b292c716d6b0682951e69a30fb57",
-      "size": 74283,
+      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-youtube-v1.4.2/youtube-1.4.2.zip",
+      "sha256": "8b5ed8c296d50f65d155375f81ea15d38043006833f392551642c53dbfbf7268",
+      "size": 74350,
       "settings": [
         {
           "key": "open",
@@ -2827,10 +2843,15 @@
       "featured_rank": 2,
       "changelog": [
         {
+          "version": "1.4.2",
+          "date": "2026-12-28",
+          "notes": "Added network timeouts to managed yt-dlp size, download, and checksum requests.",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-youtube-v1.4.2/youtube-1.4.2.zip"
+        },
+        {
           "version": "1.4.1",
           "date": "2026-11-06",
-          "notes": "Player menu: \"Download this video\" only while a stream plays. The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before.",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-youtube-v1.4.1/youtube-1.4.1.zip"
+          "notes": "Player menu: \"Download this video\" only while a stream plays. The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before."
         },
         {
           "version": "1.4.0",
@@ -2884,7 +2905,7 @@
       "id": "youtube-music",
       "name": "YouTube Music",
       "description": "Your own YouTube Music account in Vivi: search songs, albums, artists and playlists, your liked songs, playlists, saved albums and history, up next and mixes, likes and adding to playlists, with Premium audio when your account has it. Signs in with your browser's cookies (kept in a private file, wiped on Sign out). Optional downloads with tags and cover, also of whole playlists, albums and liked songs as Vivi playlists you can sync, off by default. Unofficial: uses YouTube Music's web API, not a Google-approved app; it may break when Google changes it, and Google may restrict accounts that use it. Needs yt-dlp (the YouTube & yt-dlp plugin provides one), curl and a Vivi with the plugin music dialog: 0.13, or a 0.12.0 build from master of 18 Oct 2026 or later.",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "Vivi",
       "icon": "youtube-music",
       "lucide": "music",
@@ -2898,9 +2919,9 @@
         "subprocess"
       ],
       "source": "plugins/youtube-music",
-      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-youtube-music-v1.1.1/youtube-music-1.1.1.zip",
-      "sha256": "6b560c247998bca2b44fd89020679efc7cc38465f4529128ead2b58679f76014",
-      "size": 125603,
+      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-youtube-music-v1.1.2/youtube-music-1.1.2.zip",
+      "sha256": "cbb67270d69f1e33808a176b682ef5a2a99ebf4f42ef738e976900249382174f",
+      "size": 125641,
       "settings": [
         {
           "key": "open",
@@ -3030,10 +3051,15 @@
       "featured_rank": 1,
       "changelog": [
         {
+          "version": "1.1.2",
+          "date": "2026-12-28",
+          "notes": "Fixed Windows playlist re-sync: remove existing .m3u file before atomic rename.",
+          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-youtube-music-v1.1.2/youtube-music-1.1.2.zip"
+        },
+        {
           "version": "1.1.1",
           "date": "2026-11-06",
-          "notes": "Player menu: \"Download this song\" only for YouTube Music streams; \"Start radio\" and \"Like\" only for YouTube Music songs, streamed or downloaded by this plugin. The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before.",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-youtube-music-v1.1.1/youtube-music-1.1.1.zip"
+          "notes": "Player menu: \"Download this song\" only for YouTube Music streams; \"Start radio\" and \"Like\" only for YouTube Music songs, streamed or downloaded by this plugin. The menu conditions take effect from the next Vivi release (after 0.15); Vivi 0.15 and older show the entries as before."
         },
         {
           "version": "1.1.0",

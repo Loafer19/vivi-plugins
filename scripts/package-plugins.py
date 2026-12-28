@@ -42,6 +42,7 @@ INDEX = ROOT / "plugins/index.json"
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 PERMISSIONS = {"network", "filesystem", "subprocess"}
+SETTING_TYPES = {"toggle", "choice", "text", "secret", "action"}
 CATEGORIES = {"Music", "Video", "Subtitles", "Streaming", "Integrations", "Tools"}
 NOT_PACKAGED = {"store.toml"}
 HELPERS = ROOT / "dist/helpers"
@@ -73,8 +74,21 @@ def manifests() -> list[tuple[Path, dict]]:
         for b in m.get("binaries", []):
             if not re.match(r"^[A-Za-z0-9_-]+$", b):
                 sys.exit(f"{f}: invalid helper name {b!r}")
-        if RESERVED & {x["key"] for x in m.get("settings", [])}:
-            sys.exit(f"{f}: setting keys {sorted(RESERVED)} are reserved")
+        for st in m.get("settings", []):
+            k = st.get("key", "")
+            if k in RESERVED:
+                sys.exit(f"{f}: setting key {k!r} is reserved ({sorted(RESERVED)})")
+            t = st.get("type", "")
+            if t not in SETTING_TYPES:
+                sys.exit(f"{f}: setting {k!r} has unknown type {t!r} (use {sorted(SETTING_TYPES)})")
+            if "default" in st and not isinstance(st["default"], str):
+                sys.exit(f"{f}: setting {k!r} default must be a quoted string, got {type(st['default']).__name__}")
+            if t == "choice":
+                opts = st.get("options", [])
+                if not opts:
+                    sys.exit(f"{f}: choice setting {k!r} must have non-empty options")
+                if st.get("default") and st["default"] not in opts:
+                    sys.exit(f"{f}: choice setting {k!r} default {st['default']!r} not in options {opts}")
         bad = set(m.get("permissions", [])) - PERMISSIONS
         if bad:
             sys.exit(f"{f}: unknown permissions {sorted(bad)}")

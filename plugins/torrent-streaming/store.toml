@@ -2,6 +2,12 @@
 # so editing it needs no new plugin version.
 categories = ["Streaming", "Video"]
 tags = ["torrent", "magnet", "bittorrent", "rqbit", "streaming"]
+screenshots = ["torrent-streaming-dialog", "torrent-streaming-files"]
+
+[[changelog]]
+version = "1.0.1"
+date = "2026-12-28"
+notes = "Fixed Disable DHT setting type so it appears in Vivi's Extensions UI, switched manifest icon to streams, fixed Windows directory creation for forward-slash paths, and added a connect timeout to rqbit downloads."
 
 [[changelog]]
 version = "1.0.0"

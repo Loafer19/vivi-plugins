@@ -144,4 +144,6 @@ T.calls = {}
 P.undo()
 T.eq(menu_calls(), "sponsorblock undo hide", "fallback: Undo hides it again")
 T.props["user-data/vivi/skip-api"] = nil
+T.ok(type(T.events["shutdown"]) == "function", "shutdown handler registered")
+T.events["shutdown"]()
 T.done("sponsorblock")

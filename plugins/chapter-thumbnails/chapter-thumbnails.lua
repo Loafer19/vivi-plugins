@@ -1,5 +1,5 @@
 -- @name Chapters & Previews
--- @version 1.2.0
+-- @version 1.2.2
 -- @author Vivi
 -- @description Seek-bar hover thumbnails, chapter thumbnails and scene chapters, cached per file (Vivi plugin package).
 --
@@ -144,7 +144,7 @@ local function find_program(names, args, cb)
 end
 
 local function remote_size(url, cb)
-  run({ "curl", "-sIL", url }, function(r)
+  run({ "curl", "-sIL", "--max-time", "15", url }, function(r)
     local n
     for v in (r.stdout or ""):gmatch("[Cc]ontent%-[Ll]ength:%s*(%d+)") do n = tonumber(v) end
     cb(n)
@@ -158,7 +158,7 @@ local function fetch_verified(what, url, sha, dir, name, unpack, cb)
     local tmp = dir .. SEP .. name .. ".part"
     remote_size(url, function(sz)
       mp.commandv("script-message", "vivi-toast", "Downloading " .. what .. " (" .. human(sz) .. ")…")
-      run({ "curl", "-fsSL", "--retry", "2", "-o", tmp, url }, function(r)
+      run({ "curl", "-fsSL", "--connect-timeout", "20", "--retry", "2", "-o", tmp, url }, function(r)
         if r.status ~= 0 then os.remove(tmp) return cb(nil, what .. " download failed: " .. (r.stderr or "")) end
         sha256(tmp, function(got)
           if not got then os.remove(tmp) return cb(nil, "no sha256 tool to verify " .. what) end
@@ -951,6 +951,11 @@ mp.register_event("start-file", function()
   scene_gen = scene_gen + 1
   if tick_timer then tick_timer:kill() tick_timer = nil end
   cur, seek_state = nil, nil
+end)
+mp.register_event("shutdown", function()
+  stop_all()
+  cancel_scan(true)
+  if tick_timer then tick_timer:kill() tick_timer = nil end
 end)
 -- Chapters can arrive later (Scene Chapters, SponsorBlock): make their images too.
 mp.observe_property("chapter-list", "native", function()

@@ -1,5 +1,5 @@
 -- @name Cut & Export Clip
--- @version 1.1.1
+-- @version 1.1.3
 -- @author Vivi
 -- @description Cut a fragment of the current file into a new file with ffmpeg (Vivi plugin package).
 --
@@ -146,7 +146,7 @@ local function find_program(names, args, cb)
 end
 
 local function remote_size(url, cb)
-  run({ "curl", "-sIL", url }, function(r)
+  run({ "curl", "-sIL", "--max-time", "15", url }, function(r)
     local n
     for v in (r.stdout or ""):gmatch("[Cc]ontent%-[Ll]ength:%s*(%d+)") do n = tonumber(v) end
     cb(n)
@@ -160,7 +160,7 @@ local function fetch_verified(what, url, sha, dir, name, unpack, cb)
     local tmp = dir .. SEP .. name .. ".part"
     remote_size(url, function(sz)
       toast("Downloading " .. what .. " (" .. human(sz) .. ")…", 5)
-      run({ "curl", "-fsSL", "--retry", "2", "-o", tmp, url }, function(r)
+      run({ "curl", "-fsSL", "--connect-timeout", "20", "--retry", "2", "-o", tmp, url }, function(r)
         if r.status ~= 0 then os.remove(tmp) return cb(nil, what .. " download failed: " .. (r.stderr or "")) end
         sha256(tmp, function(got)
           if not got then os.remove(tmp) return cb(nil, "no sha256 tool to verify " .. what) end

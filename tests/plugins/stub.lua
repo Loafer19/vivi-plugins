@@ -103,7 +103,7 @@ local function dec(s)
 end
 
 function M.load(script, opts, props)
-  M.calls, M.osd, M.messages, M.bindings, M.hooks, M.props = {}, {}, {}, {}, {}, props or M.next_props or {}
+  M.calls, M.osd, M.messages, M.bindings, M.hooks, M.events, M.props = {}, {}, {}, {}, {}, {}, props or M.next_props or {}
   M.next_props = nil -- properties the script sees while it loads (host flags)
   local mp = {
     msg = { info = function() end, warn = function() end, verbose = function() end,
@@ -125,7 +125,7 @@ function M.load(script, opts, props)
     end,
     abort_async_command = function() end,
     osd_message = function(m) M.osd[#M.osd + 1] = m end,
-    register_event = function() end,
+    register_event = function(n, f) M.events[n] = f end,
     add_hook = function(n, _, f) M.hooks[n] = f end,
     register_script_message = function(n, f) M.messages[n] = f end,
     observe_property = function() end,

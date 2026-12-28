@@ -1,5 +1,5 @@
 -- @name Scrobbler (Last.fm & ListenBrainz)
--- @version 1.2.0
+-- @version 1.2.1
 -- @author Vivi
 -- @description Scrobbles to Last.fm and/or ListenBrainz with an offline queue (Vivi plugin package).
 --
@@ -31,7 +31,7 @@ local mp = require "mp"
 local options = require "mp.options"
 local utils = require "mp.utils"
 
-local VERSION = "1.2.0"
+local VERSION = "1.2.1"
 local ID = "scrobbler"
 local DEFAULT_GENRES = "Podcast, Audiobook, Speech, Spoken Word"
 local o = {
@@ -273,6 +273,7 @@ local function curl_config(req)
 end
 
 local req_n = 0
+local inflight = {}
 -- req = { url, headers, body }; cb(code | nil, body, err). The command line (which mpv
 -- logs and other local users can see) only holds the URL and a private config file,
 -- created empty, made 0600 (without blocking the player), then filled.
@@ -290,9 +291,11 @@ local function http(req, cb)
     w:close()
     local a = { "curl", "-sS", "-m", "20", "-o", "-", "-w", "\n%{http_code}", "-A", "Vivi-scrobbler/" .. VERSION,
       "-K", cfg, req.url }
-    mp.command_native_async({
+    local handle
+    handle = mp.command_native_async({
       name = "subprocess", args = a, capture_stdout = true, capture_stderr = true, playback_only = false,
     }, function(success, res, err)
+      if handle then inflight[handle] = nil end
       wipe(cfg)
       local out = (res and res.stdout) or ""
       local code = tonumber(out:match("(%d%d%d)%s*$") or "")
@@ -301,6 +304,7 @@ local function http(req, cb)
       end
       cb(code, (out:gsub("\n%d+%s*$", "")), nil)
     end)
+    if handle then inflight[handle] = cfg end
   end
   if windows then return run() end
   mp.command_native_async({ name = "subprocess", args = { "chmod", "600", cfg }, playback_only = false },
@@ -1037,6 +1041,14 @@ mp.register_script_message("lastfm_disconnect", lastfm_disconnect)
 if not np_api() then mp.register_script_message("vivi-media-meta", on_media_meta) end
 mp.add_forced_key_binding("Alt+l", "scrobbler-love", love)
 
+mp.register_event("shutdown", function()
+  stop_poll()
+  for h, cfg in pairs(inflight) do
+    if mp.abort_async_command then mp.abort_async_command(h) end
+    wipe(cfg)
+  end
+  inflight = {}
+end)
 mp.add_timeout(5, function() flush(false) end)
 mp.add_periodic_timer(600, function() flush(false) end)
 

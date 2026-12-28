@@ -1,5 +1,5 @@
 -- @name Subtitle Auto-Sync
--- @version 1.3.0
+-- @version 1.3.1
 -- @author Vivi
 -- @description Align external subtitles to the audio or to another subtitle track with alass or ffsubsync, plus manual per-file offsets on Vivi before 0.13 (Vivi plugin package).
 --
@@ -148,7 +148,7 @@ local function find_program(names, args, cb)
 end
 
 local function remote_size(url, cb)
-  run({ "curl", "-sIL", url }, function(r)
+  run({ "curl", "-sIL", "--max-time", "15", url }, function(r)
     local n
     for v in (r.stdout or ""):gmatch("[Cc]ontent%-[Ll]ength:%s*(%d+)") do n = tonumber(v) end
     cb(n)
@@ -162,7 +162,7 @@ local function fetch_verified(what, url, sha, dir, name, unpack, cb)
     local tmp = dir .. SEP .. name .. ".part"
     remote_size(url, function(sz)
       toast("Downloading " .. what .. " (" .. human(sz) .. ")…", 5)
-      run({ "curl", "-fsSL", "--retry", "2", "-o", tmp, url }, function(r)
+      run({ "curl", "-fsSL", "--connect-timeout", "20", "--retry", "2", "-o", tmp, url }, function(r)
         if r.status ~= 0 then os.remove(tmp) return cb(nil, what .. " download failed: " .. (r.stderr or "")) end
         sha256(tmp, function(got)
           if not got then os.remove(tmp) return cb(nil, "no sha256 tool to verify " .. what) end
@@ -264,6 +264,7 @@ local ALASS = {
 }
 
 local running = false
+local sync_job = nil
 local found -- cache: { alass = path, ffsubsync = path, managed = bool }
 
 local function managed_alass(plat)
@@ -567,7 +568,8 @@ local function run_sync(job)
   mp.msg.info("running: " .. table.concat(args, " "))
   local t0 = mp.get_time()
   local video = mp.get_property("path")
-  run(args, function(r)
+  sync_job = run(args, function(r)
+    sync_job = nil
     running = false
     if r.status ~= 0 or not utils.file_info(tmp) then
       os.remove(tmp)
@@ -767,6 +769,10 @@ mp.register_script_message("sync", sync)
 mp.register_script_message("sync-ref", sync_ref)
 mp.register_script_message("detect", report)
 mp.register_script_message("reset", reset)
+mp.register_event("shutdown", function()
+  if sync_job and mp.abort_async_command then mp.abort_async_command(sync_job) end
+  sync_job = nil
+end)
 
 if VIVI_TEST then
   return { out_path = out_path, source_of = source_of, tmp_path = tmp_path, file_key = file_key,

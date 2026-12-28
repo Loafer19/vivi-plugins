@@ -1,5 +1,5 @@
 -- @name SponsorBlock
--- @version 1.3.0
+-- @version 1.3.2
 -- @author Vivi
 -- @description Skip SponsorBlock segments in YouTube streams (Vivi plugin package).
 --
@@ -208,7 +208,14 @@ local function add_chapters()
   mp.set_property_native("chapter-list", list)
 end
 
+local fetch_job = nil
+local function abort_fetch()
+  if fetch_job and mp.abort_async_command then mp.abort_async_command(fetch_job) end
+  fetch_job = nil
+end
+
 local function fetch(id)
+  abort_fetch()
   local base = (o.api or "https://sponsor.ajay.app"):gsub("/+$", "")
   local prefix = sha_prefix(id)
   local q = "categories=" .. urlencode(categories()) .. "&actionTypes=" .. urlencode(action_types())
@@ -218,9 +225,11 @@ local function fetch(id)
   else
     url = base .. "/api/skipSegments?videoID=" .. id .. "&" .. q
   end
-  mp.command_native_async({ name = "subprocess", playback_only = false, capture_stdout = true,
+  local me
+  me = mp.command_native_async({ name = "subprocess", playback_only = false, capture_stdout = true,
     capture_stderr = true, args = { "curl", "-sS", "-m", "15", "-A", "Vivi SponsorBlock", url } },
     function(ok, r)
+      if fetch_job == me then fetch_job = nil end
       if id ~= video_id then return end
       if not ok or not r or r.status ~= 0 then
         mp.msg.warn("SponsorBlock request failed: " .. tostring(r and r.stderr))
@@ -236,6 +245,7 @@ local function fetch(id)
       end
       if by_core then mp.msg.info("segments sent to Vivi's Skip button") end
     end)
+  fetch_job = me
 end
 
 local function skip_to(i)
@@ -349,6 +359,7 @@ mp.add_forced_key_binding("Alt+k", "skip", skip_key)
 mp.add_forced_key_binding("Alt+K", "undo", undo)
 mp.register_script_message("undo", undo)
 mp.register_event("end-file", unmute)
+mp.register_event("shutdown", abort_fetch)
 -- Skip Intro & Credits switched on / off while playing: hand over / take back.
 mp.observe_property("user-data/vivi/skip-api", "native", function()
   if #segments > 0 then send_core() end

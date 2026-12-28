@@ -2,6 +2,8 @@
 
 Stream `magnet:` links and local `.torrent` files directly in Vivi with HTTP `Range` seeking, multi-file selection, and live progress in Vivi's **Downloads** panel.
 
+![Torrent Streaming browser: a saved Big Buck Bunny torrent with its details, and Stream, Open, Play first and Paste clipboard actions](../../docs/screenshots/plugins/torrent-streaming-dialog.png)
+
 > **Disclaimer:** This plugin is a general-purpose BitTorrent streaming client. It includes no built-in search, trackers, or indexers (such as Prowlarr). Use it only with content you have the legal right to download and stream.
 
 ## Features
