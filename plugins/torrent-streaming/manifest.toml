@@ -19,6 +19,13 @@ label = "Active torrent streams and downloads"
 command = ""
 
 [[contributes]]
+point = "downloads.url"
+label = "Paste a magnet link or .torrent file path"
+command = "open"
+schemes = ["magnet"]
+extensions = ["torrent"]
+
+[[contributes]]
 point = "downloads.action"
 label = "Open torrent"
 command = "open-dialog"

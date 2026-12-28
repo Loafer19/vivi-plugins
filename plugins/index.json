@@ -2506,8 +2506,8 @@
       ],
       "source": "plugins/torrent-streaming",
       "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-torrent-streaming-v1.0.0/torrent-streaming-1.0.0.zip",
-      "sha256": "20d9154ee9eab7b1cdd16349bebaee6ae62bc1d7caf6c44ec2660a46028cb042",
-      "size": 53221,
+      "sha256": "52c3582afa2bc68071be3e1016c19d7a25127a96989b852e9fd26e9856e8fad1",
+      "size": 53377,
       "settings": [
         {
           "key": "source_input",
