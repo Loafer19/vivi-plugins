@@ -2534,7 +2534,7 @@
       "id": "torrent-streaming",
       "name": "Torrent Streaming",
       "description": "Stream magnet links and .torrent files directly in Vivi with instant HTTP Range seeking, multi-file selection, and Downloads panel progress. Powered by rqbit (downloaded on demand, bound strictly to 127.0.0.1, stopped on exit with no background seeding). By default downloaded files are kept so you can resume playback later; auto-delete on exit is available in settings. General-purpose BitTorrent client with no built-in search or indexers — use only with content you have the right to access.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "Vivi",
       "icon": "streams",
       "lucide": "film",
@@ -2548,9 +2548,9 @@
         "subprocess"
       ],
       "source": "plugins/torrent-streaming",
-      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-torrent-streaming-v1.0.1/torrent-streaming-1.0.1.zip",
-      "sha256": "324fa9c3381552c9d2aad4c4ee1b226e2a04591880709be778f17963ab0d500f",
-      "size": 53680,
+      "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-torrent-streaming-v1.0.2/torrent-streaming-1.0.2.zip",
+      "sha256": "5c8b3621563b6ee6b306b8b110791f728362d548c61597c00da906441d7383b7",
+      "size": 55230,
       "settings": [
         {
           "key": "source_input",
@@ -2687,8 +2687,7 @@
         {
           "version": "1.0.1",
           "date": "2026-12-28",
-          "notes": "Fixed Disable DHT setting type so it appears in Vivi's Extensions UI, switched manifest icon to streams, fixed Windows directory creation for forward-slash paths, and added a connect timeout to rqbit downloads.",
-          "url": "https://github.com/Loafer19/vivi-plugins/releases/download/plugin-torrent-streaming-v1.0.1/torrent-streaming-1.0.1.zip"
+          "notes": "Fixed Disable DHT setting type so it appears in Vivi's Extensions UI, switched manifest icon to streams, fixed Windows directory creation for forward-slash paths, and added a connect timeout to rqbit downloads."
         },
         {
           "version": "1.0.0",
