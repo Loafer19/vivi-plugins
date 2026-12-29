@@ -78,6 +78,11 @@ P.o.cleanup_policy = "Keep files (resume later)"
 -- Stream URL & Downloads panel reporting
 P.o.port = "3039"
 T.eq(P.stream_url("abc123", 2), "http://127.0.0.1:3039/torrents/abc123/stream/2", "stream url")
+local sh, si = P.parse_local_stream_url("http://127.0.0.1:3039/torrents/abc123/stream/2")
+T.eq(sh, "abc123", "parse local stream url hash")
+T.eq(si, 2, "parse local stream url index")
+T.eq(P.parse_local_stream_url("http://127.0.0.1:9999/torrents/abc123/stream/2"), nil, "ignore other port")
+T.eq(P.parse_local_stream_url("https://example.org/torrents/abc123/stream/2"), nil, "ignore non-loopback")
 
 local t = P.register_torrent({
   id = 0,

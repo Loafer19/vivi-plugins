@@ -819,6 +819,14 @@ local function stream_url(info_hash, file_idx)
   return base_url() .. "/torrents/" .. tostring(info_hash) .. "/stream/" .. tostring(file_idx)
 end
 
+local function parse_local_stream_url(url)
+  if type(url) ~= "string" then return nil end
+  local port, hash, idx = url:match("^http://127%.0%.0%.1:(%d+)/torrents/([^/]+)/stream/(%d+)$")
+  if not port or not hash or not idx then return nil end
+  if tonumber(port) ~= valid_port(o.port) then return nil end
+  return hash, tonumber(idx)
+end
+
 local function register_torrent(details, source_kind, source_val, added_now)
   if type(details) ~= "table" or not details.info_hash then return nil end
   local h = tostring(details.info_hash)
@@ -1321,15 +1329,50 @@ end
 
 -- mpv hooks, events & script messages
 
+local function resume_local_stream(url, hash, file_idx)
+  toast("Starting torrent engine…", 4)
+  ensure_server(function(ok, err)
+    if not ok then
+      toast("Torrent Streaming: " .. tostring(err), 6)
+      return
+    end
+    api_request("GET", "/torrents/" .. hash, nil, function(details)
+      if type(details) == "table" and details.info_hash then
+        local t = register_torrent(details, "resume", url, false)
+        for _, f in ipairs(t.media) do
+          if f.idx == file_idx then
+            play_files(t, { f }, "replace")
+            return
+          end
+        end
+        if #t.media > 0 then
+          play_files(t, { t.media[1] }, "replace")
+          return
+        end
+      end
+      -- Fallback: let mpv open the URL directly now that rqbit is up.
+      loadfile(url, nil, "replace")
+    end, 10)
+  end)
+end
+
 mp.add_hook("on_load", 50, function()
   local url = mp.get_property("stream-open-filename", "")
   local kind, target = classify_input(url)
-  if not kind then return end
-  mp.msg.info("intercepted " .. kind .. ": " .. target)
-  -- Abort raw mpv open cleanly and resolve asynchronously through rqbit so
-  -- magnet metadata lookup never freezes mpv's demuxer thread.
-  mp.set_property("stream-open-filename", "null://")
-  mp.add_timeout(0, function() open_torrent(target, { from_hook = true }) end)
+  if kind then
+    mp.msg.info("intercepted " .. kind .. ": " .. target)
+    -- Abort raw mpv open cleanly and resolve asynchronously through rqbit so
+    -- magnet metadata lookup never freezes mpv's demuxer thread.
+    mp.set_property("stream-open-filename", "null://")
+    mp.add_timeout(0, function() open_torrent(target, { from_hook = true }) end)
+    return
+  end
+  local hash, file_idx = parse_local_stream_url(url)
+  if hash and not server_ready then
+    mp.msg.info("starting rqbit before resuming local torrent stream " .. hash)
+    mp.set_property("stream-open-filename", "null://")
+    mp.add_timeout(0, function() resume_local_stream(url, hash, file_idx) end)
+  end
 end)
 
 mp.observe_property("path", "string", function(_, p)
@@ -1414,6 +1457,7 @@ if VIVI_TEST then
     play_all_mode = play_all_mode,
     server_args = server_args,
     stream_url = stream_url,
+    parse_local_stream_url = parse_local_stream_url,
     panel_row = panel_row,
     register_torrent = register_torrent,
     report_torrent = report_torrent,
