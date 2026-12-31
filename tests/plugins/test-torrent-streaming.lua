@@ -162,4 +162,92 @@ T.props["stream-open-filename"] = "/tmp/film.torrent"
 T.hooks["on_load"]()
 T.eq(T.props["stream-open-filename"], "null://", "local .torrent intercepted by on_load")
 
+-- Remote torrent URLs (#146)
+k, v = P.classify_input("  HTTPS://example.org/a/Sintel.TORRENT?token=1#file  ")
+T.eq(k, "remote", "classify remote torrent")
+T.eq(v, "HTTPS://example.org/a/Sintel.TORRENT?token=1#file", "remote URL preserved")
+k = P.classify_input("https://example.org/video.mp4?name=a.torrent")
+T.eq(k, nil, "query parameter does not make a video a torrent")
+
+T.props["stream-open-filename"] = "https://example.org/a.torrent"
+T.hooks["on_load"]()
+T.eq(T.props["stream-open-filename"], "null://", "remote .torrent intercepted by on_load")
+
+local torrent_data = "d4:infod4:name5:Sintelee"
+local pending_files, posted = {}, 0
+local download_status, download_data = 0, torrent_data
+T.set_async(function(cmd, cb)
+  local a = cmd.args
+  if a[1] == "mkdir" or a[1] == "cmd" then
+    os.execute('mkdir -p "' .. a[#a] .. '"')
+  elseif a[1] == "curl" then
+    local out = nil
+    for i, x in ipairs(a) do if x == "-o" then out = a[i + 1] end end
+    if out then
+      local f = assert(io.open(out, "wb"))
+      f:write(download_data)
+      f:close()
+      pending_files[#pending_files + 1] = out
+      cb(true, { status = download_status, stdout = "", stderr = download_status ~= 0 and "curl: (22) HTTP 404" or "" })
+      return
+    end
+    local last = a[#a]
+    if last == "http://127.0.0.1:3039/" then
+      cb(true, { status = 0, stdout = '{"server":"rqbit"}\n200', stderr = "" })
+      return
+    end
+    if last == "http://127.0.0.1:3039/torrents?overwrite=true" then
+      posted = posted + 1
+      local file = nil
+      for i, x in ipairs(a) do if x == "--data-binary" then file = a[i + 1]:sub(2) end end
+      local f = file and io.open(file, "rb")
+      T.ok(f ~= nil, "downloaded torrent exists when sent to rqbit")
+      if f then
+        T.eq(f:read("*a"), torrent_data, "torrent bytes sent to rqbit")
+        f:close()
+      end
+      cb(true, { status = 0, stdout = T.json_encode({ details = {
+        id = 0, info_hash = "remote" .. posted, name = "Sintel", files = {}
+      } }) .. "\n200", stderr = "" })
+      return
+    end
+  end
+  cb(true, { status = 0, stdout = "", stderr = "" })
+end)
+
+local function gone()
+  for _, f in ipairs(pending_files) do
+    local h = io.open(f, "rb")
+    if h then h:close(); return false end
+  end
+  return true
+end
+T.messages["open"]("https://example.org/sintel.torrent?token=1")
+T.eq(posted, 1, "remote torrent sent to rqbit")
+T.eq(P.torrents.remote1 and P.torrents.remote1.source_val, "https://example.org/sintel.torrent?token=1", "original URL kept for retry")
+T.ok(gone(), "downloaded torrent removed after upload")
+T.messages["open"]("http://example.org/download?id=2")
+T.eq(posted, 2, "explicit extensionless URL accepted")
+
+download_data = "<html>not a torrent</html>"
+T.messages["open"]("https://example.org/bad.torrent")
+T.eq(posted, 2, "HTML response not sent to rqbit")
+T.ok(gone(), "invalid download removed")
+
+download_status, download_data = 22, ""
+T.messages["open"]("https://example.org/missing.torrent")
+T.eq(posted, 2, "failed download not sent to rqbit")
+T.ok(gone(), "failed download removed")
+T.set_async(nil)
+
+-- App-wide shortcuts (#147)
+T.ok(T.bindings["Alt+t"] ~= nil, "legacy clipboard binding without host support")
+T.ok(T.bindings["Alt+T"] ~= nil, "legacy show binding without host support")
+T.load("plugins/torrent-streaming/torrent-streaming.lua", {}, {
+  ["user-data/vivi/host-features"] = "dialog contributions plugin-shortcuts"
+})
+T.eq(T.bindings["Alt+t"], nil, "host handles clipboard shortcut")
+T.eq(T.bindings["Alt+T"], nil, "host handles show shortcut")
+T.ok(T.messages["open-clipboard"] ~= nil and T.messages["show"] ~= nil, "host shortcut commands registered")
+
 T.done("torrent-streaming")
