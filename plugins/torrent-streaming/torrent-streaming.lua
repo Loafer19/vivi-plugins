@@ -1,5 +1,5 @@
 -- @name Torrent Streaming
--- @version 1.0.1
+-- @version 1.0.3
 -- @author Vivi
 -- @description Stream magnet links and .torrent files via a local rqbit helper (127.0.0.1).
 --
@@ -259,11 +259,16 @@ local function unwrap_magnet(s)
 end
 
 local function classify_input(s)
-  local raw = unwrap_magnet(strip_quotes(s))
+  local raw = strip_quotes(s)
+  if not raw:lower():match("^https?://") then raw = unwrap_magnet(raw) end
   if raw == "" then return nil, "empty input" end
   if is_magnet(raw) then return "magnet", raw end
   if is_torrent_file(raw) then return "torrent", normalize_torrent_path(raw) end
-  return nil, "expected a magnet:? link or local .torrent file"
+  if raw:lower():match("^https?://") then
+    local path = raw:lower():gsub("[?#].*$", "")
+    if path:match("%.torrent$") then return "remote", raw end
+  end
+  return nil, "expected a magnet:? link, local .torrent file or http(s) .torrent URL"
 end
 
 local function magnet_name(uri)
@@ -1014,38 +1019,37 @@ end
 
 -- Core open / control actions
 
-local function open_torrent(raw_input, opts)
-  opts = opts or {}
-  local kind, target = classify_input(raw_input)
-  if not kind then
-    toast("Torrent Streaming: " .. tostring(target), 5)
-    return
-  end
+local open_source
+open_source = function(kind, target, source_url, done)
   if kind == "torrent" and not utils.file_info(target) then
     toast("Torrent file not found: " .. target, 5)
     return
   end
 
   local label = kind == "magnet" and (magnet_name(target) or "magnet link") or (target:match("([^/\\]+)$") or target)
-  toast("Torrent: loading " .. label .. "…", 4)
-  if D.open then
-    send_dialog({ busy = true, query = target, status = "Resolving " .. label .. "…" })
+  if not source_url then
+    toast("Torrent: loading " .. label .. "…", 4)
+    if D.open then
+      send_dialog({ busy = true, query = target, status = "Resolving " .. label .. "…" })
+    end
   end
 
   ensure_server(function(ok, err)
     if not ok then
+      if done then done() end
       toast("Torrent Streaming: " .. tostring(err), 6)
       if D.open then refresh_dialog("Error: " .. tostring(err)) end
       return
     end
     local body = kind == "magnet" and { raw = target } or { file = target }
     api_request("POST", "/torrents?overwrite=true", body, function(res, _, aerr)
+      if done then done() end
       if not res or type(res.details) ~= "table" then
         toast("Torrent add failed: " .. tostring(aerr or "unknown error"), 6)
         if D.open then refresh_dialog("Failed: " .. tostring(aerr or "unknown error")) end
         return
       end
-      local t = register_torrent(res.details, kind, target, true)
+      local t = register_torrent(res.details, kind, source_url or target, true)
       if not t then return end
       report_torrent(t)
       ensure_polling()
@@ -1077,6 +1081,76 @@ local function open_torrent(raw_input, opts)
         open_dialog(t.info_hash)
       end
     end, 60)
+  end)
+end
+
+-- Downloaded .torrent files are temporary; the original URL is kept for retries.
+local remote_files = {}
+local remote_seq = 0
+
+local function open_torrent(raw_input, opts)
+  opts = opts or {}
+  local kind, target = classify_input(raw_input)
+  -- Vivi also routes extensionless URLs here when the server sends
+  -- application/x-bittorrent. Only an explicit Torrent Streaming request does this.
+  if not kind and opts.allow_http then
+    local raw = strip_quotes(raw_input)
+    if raw:lower():match("^https?://.") then kind, target = "remote", raw end
+  end
+  if not kind then
+    toast("Torrent Streaming: " .. tostring(target), 5)
+    return
+  end
+  if kind ~= "remote" then return open_source(kind, target) end
+
+  local function fail(err)
+    toast("Torrent download failed: " .. tostring(err), 6)
+    if D.open then refresh_dialog("Error: " .. tostring(err)) end
+  end
+  local path = target:gsub("[?#].*$", "")
+  local label = url_decode(path:match("([^/]+)$") or target)
+  toast("Torrent: downloading " .. label .. "…", 4)
+  if D.open then
+    send_dialog({ busy = true, query = target, status = "Downloading " .. label .. "…" })
+  end
+  local dir = DATA .. SEP .. "remote"
+  mkdir(dir, function(ok)
+    if not ok then return fail("could not create " .. dir) end
+    local file
+    repeat
+      remote_seq = remote_seq + 1
+      file = dir .. SEP .. string.format("%d-%d-%d.torrent", os.time(), remote_seq, math.random(100000, 999999))
+    until not utils.file_info(file)
+    remote_files[file] = true
+    local function cleanup()
+      os.remove(file)
+      remote_files[file] = nil
+    end
+    run({ "curl", "-q", "-fsSL", "--proto", "=http,https", "--proto-redir", "=http,https",
+          "--connect-timeout", "10", "--max-time", "30", "--max-filesize", "10485760",
+          "-o", file, target }, function(res)
+      local err, data = nil, nil
+      if res.status ~= 0 then
+        err = trim(res.stderr or "")
+        if err == "" then err = "curl error" end
+      else
+        local f = io.open(file, "rb")
+        if f then
+          data = f:read(10485761)
+          f:close()
+        end
+        if not data or #data > 10485760 then
+          err = "missing torrent file or file larger than 10 MB"
+        elseif data:sub(1, 1) ~= "d" or data:sub(-1) ~= "e" or not data:find("4:info", 1, true) then
+          err = "the URL did not return a .torrent file"
+        end
+      end
+      if err then
+        cleanup()
+        return fail(err)
+      end
+      open_source("torrent", file, target, cleanup)
+    end)
   end)
 end
 
@@ -1143,7 +1217,7 @@ local function job_retry(hash)
   local t = torrents[hash]
   if not t then return end
   if t.source_val then
-    open_torrent(t.source_val)
+    open_torrent(t.source_val, { allow_http = true })
   else
     job_resume(hash)
   end
@@ -1269,7 +1343,7 @@ local function on_ui(json)
     show_downloads()
   elseif ev == "search" then
     D.query = trim(e.query)
-    if D.query ~= "" then open_torrent(D.query) end
+    if D.query ~= "" then open_torrent(D.query, { allow_http = true }) end
   elseif ev == "select" then
     local i = idx_arg()
     D.sel = (i and D.rows[i]) and i or nil
@@ -1414,7 +1488,7 @@ options.read_options(o, ID, function()
 end)
 last_cfg = snap_cfg()
 
-mp.register_script_message("open", function(arg) open_torrent(arg and arg ~= "" and arg or o.source_input) end)
+mp.register_script_message("open", function(arg) open_torrent(arg and arg ~= "" and arg or o.source_input, { allow_http = true }) end)
 mp.register_script_message("open-clipboard", open_clipboard)
 mp.register_script_message("open-dialog", function() open_dialog(nil) end)
 mp.register_script_message("show", show_downloads)
@@ -1435,10 +1509,16 @@ mp.register_script_message("download-discard", job_discard)
 mp.register_script_message("download-retry", job_retry)
 mp.register_script_message("vivi-ui", on_ui)
 
-mp.add_key_binding("Alt+t", "torrent-open-clipboard", open_clipboard)
-mp.add_key_binding("Alt+T", "torrent-show-downloads", show_downloads)
+-- Newer Vivi registers the manifest's palette.command shortcuts app-wide, including
+-- user rebindings. Older Vivi and plain mpv keep the original mpv key bindings.
+local host_features = " " .. tostring(mp.get_property_native("user-data/vivi/host-features") or "") .. " "
+if not host_features:find(" plugin-shortcuts ", 1, true) then
+  mp.add_key_binding("Alt+t", "torrent-open-clipboard", open_clipboard)
+  mp.add_key_binding("Alt+T", "torrent-show-downloads", show_downloads)
+end
 
 mp.register_event("shutdown", function()
+  for file in pairs(remote_files) do os.remove(file) end
   stop_server(true)
 end)
 

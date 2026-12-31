@@ -1,6 +1,6 @@
 # Torrent Streaming
 
-Stream `magnet:` links and local `.torrent` files directly in Vivi with HTTP `Range` seeking, multi-file selection, and live progress in Vivi's **Downloads** panel.
+Stream `magnet:` links, local `.torrent` files and remote `http(s)` `.torrent` links directly in Vivi with HTTP `Range` seeking, multi-file selection, and live progress in Vivi's **Downloads** panel.
 
 ![Torrent Streaming browser: a saved Big Buck Bunny torrent with its details, and Stream, Open, Play first and Paste clipboard actions](../../docs/screenshots/plugins/torrent-streaming-dialog.png)
 
@@ -28,3 +28,5 @@ Supported platforms:
 
 - `Alt+T` — stream a `magnet:` link or `.torrent` path from the clipboard
 - `Alt+Shift+T` — show active torrents (opens Library → Downloads in Vivi, or OSD status in plain mpv)
+
+In Vivi versions that support plugin shortcuts, these shortcuts work in every view and can be rebound in **Settings → Controls → Keyboard Shortcuts**. Older Vivi versions and plain mpv use the original player shortcuts.
