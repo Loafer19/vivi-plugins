@@ -5,6 +5,11 @@ tags = ["download", "offline", "queue", "yt-dlp", "radio", "jamendo", "archive.o
 screenshots = ["offline-downloads-panel"]
 
 [[changelog]]
+version = "1.1.8"
+date = "2027-01-02"
+notes = "vivi-mcp download_start: save to the directory given in target. Without target, downloads still go to the configured download folder (by default ~/Downloads/Vivi/)."
+
+[[changelog]]
 version = "1.1.7"
 date = "2026-12-28"
 notes = "Fixed Windows rename when finalizing a stopped .part recording over an existing file."

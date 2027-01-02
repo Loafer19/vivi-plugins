@@ -25,7 +25,11 @@ older Vivi shows the queue on screen instead.
   the playing stream*) adds what is playing.
 - **Record stream** (Downloads panel button, palette, settings) records the playing radio / live
   stream, or the copied URL, for the set length.
-- Other scripts: `script-message-to offline_downloads enqueue <url>`. Free Music's *Offline
+- vivi-mcp: `download_start` saves to `target` when it is set. `target` must be an existing
+  absolute directory without `..`; otherwise the download fails and nothing is saved elsewhere.
+  The directory applies to that download only and is kept across restarts and retries. Without
+  `target`, the download goes to the configured download folder (default `~/Downloads/Vivi/`).
+- Other scripts: `script-message-to offline_downloads enqueue <url> [target directory]`. Free Music's *Offline
   Downloads* downloader setting sends its tracks here.
 
 | URL | How |

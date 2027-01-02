@@ -153,6 +153,7 @@ function M.load(script, opts, props)
   }
   package.loaded["mp"] = mp
   package.loaded["mp.utils"] = utils
+  M.utils = utils
   package.loaded["mp.options"] = options
   package.loaded["mp.msg"] = mp.msg
   _G.VIVI_TEST = true

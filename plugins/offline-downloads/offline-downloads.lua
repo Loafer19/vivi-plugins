@@ -1,11 +1,11 @@
 -- @name Offline Downloads
--- @version 1.1.7
+-- @version 1.1.8
 -- @author Vivi
 -- @description Download queue for YouTube/yt-dlp sites, direct music files (Jamendo, Internet Archive, …) and radio streams (Vivi plugin package).
 --
 -- Keys: Alt+d   add the URL in the clipboard (or the playing URL) to the queue
 --       Alt+D   show the queue (Alt+Shift+d)
--- Script messages: add, add-current, add-clipboard, enqueue <url>, record [url] (a radio /
+-- Script messages: add, add-current, add-clipboard, enqueue <url> [target directory], record [url] (a radio /
 --                  live recording of the URL, else the playing stream, else the clipboard
 --                  URL), show, pause, cancel, retry,
 --                  clear-done, open-folder, pick-folder, info; from Vivi's Downloads
@@ -142,6 +142,47 @@ local function folder()
   local f = trim(o.folder)
   if f == "" then f = HOME .. SEP .. "Downloads" .. SEP .. "Vivi" end
   return (f:gsub("^~", HOME))
+end
+
+-- Vivi's download_start target: an existing absolute directory without "..".
+-- It applies to one download only; the configured download folder stays unchanged.
+local function target_error(t)
+  if type(t) ~= "string" then return 'invalid "target"' end
+  for i = 1, #t do
+    local b, c = t:byte(i), t:byte(i + 1)
+    if b < 32 or b == 127 or (b == 194 and c and c >= 128 and c <= 159) then
+      return 'invalid "target"'
+    end
+  end
+  local absolute
+  if windows then
+    absolute = t:match('^%a:[/\\]') or t:match('^[/\\][/\\][^/\\]+[/\\][^/\\]+')
+  else
+    absolute = t:sub(1, 1) == "/"
+  end
+  local parts = windows and t:gsub('[\\]', '/') or t
+  local parent = false
+  for part in (parts .. "/"):gmatch("([^/]*)/") do
+    if part == ".." then parent = true end
+  end
+  local info = absolute and not parent and utils.file_info(t)
+  if not info or not info.is_dir then
+    return '"target" must be an existing absolute directory without ".."'
+  end
+end
+
+local function item_folder(it)
+  if it.target ~= nil then return it.target end
+  return folder()
+end
+
+local function item_file(it, name)
+  local dir = item_folder(it)
+  if it.target ~= nil then
+    local last = dir:sub(-1)
+    if last == "/" or (windows and last == '\\') then return dir .. name end
+  end
+  return dir .. SEP .. name
 end
 
 -- ---------- classification (pure) ----------
@@ -443,7 +484,10 @@ local function finish(it, ok, err)
   if a and a.cap then a.cap:kill() end
   active = nil
   local rec = recording(it)
-  if a and a.aborted == "discard" then
+  if a and a.target_error then
+    it.state, it.error = "failed", err
+    toast("Download failed: " .. err, 8)
+  elseif a and a.aborted == "discard" then
     remove_recording(it)
     it.state, it.error, it.done, it.pct, it.file, it.part = "failed", "Discarded", 0, 0, nil, nil
     it.recorded, it.size = nil, nil
@@ -487,6 +531,11 @@ local function finish(it, ok, err)
   report(it)
   save()
   start_next()
+end
+
+local function fail_target(it, err)
+  if active then active.target_error = true end
+  return finish(it, false, err)
 end
 
 local function curl_job(it, max_time)
@@ -543,6 +592,10 @@ local function format_for(url, q, have_ffmpeg)
 end
 
 local function ytdlp_job(it)
+  if it.target ~= nil then
+    local err = target_error(it.target)
+    if err then return fail_target(it, err) end
+  end
   local y = ytdlp()
   if not y then
     return finish(it, false, "no yt-dlp: install yt-dlp or the YouTube & yt-dlp plugin (its managed copy is reused here)")
@@ -553,7 +606,7 @@ local function ytdlp_job(it)
   os.remove(log)
   os.remove(log .. ".path")
   os.remove(log .. ".info")
-  local args = { y, "--newline", "--no-colors", "--no-playlist", "-f", fmt, "-P", folder(),
+  local args = { y, "--newline", "--no-colors", "--no-playlist", "-f", fmt, "-P", item_folder(it),
     "-o", "%(title).150B [%(id)s].%(ext)s", "--print-to-file", "after_move:filepath", log .. ".path",
     "--print-to-file", "video:%(is_live)s\t%(filename)s", log .. ".info",
     "--progress-template", "download:[vivi] %(progress._percent_str)s|%(progress._total_bytes_str,progress._total_bytes_estimate_str)s|%(info.title)s" }
@@ -652,7 +705,16 @@ local function begin(it)
   it.state, it.error, it.started = "active", nil, active.t0
   report(it)
   save()
-  mkdir(folder(), function()
+  -- A chosen target must already exist: never create it or fall back to the default.
+  local function prepare(cb)
+    if it.target ~= nil then
+      local err = target_error(it.target)
+      if err then return fail_target(it, err) end
+      return cb()
+    end
+    return mkdir(folder(), cb)
+  end
+  prepare(function()
     -- Well-known video/music sites skip the header probe; other URLs may be radio or files.
     if it.kind == "ytdlp" and known_site(it.url) then return ytdlp_job(it) end
     run(probe_args(it.url), function(h)
@@ -672,7 +734,11 @@ local function begin(it)
       end
       it.kind = kind
       if kind == "ytdlp" then return ytdlp_job(it) end
-      it.file = it.file or (folder() .. SEP .. file_name(it.url, kind, ctype))
+      if it.target ~= nil then
+        local err = target_error(it.target)
+        if err then return fail_target(it, err) end
+      end
+      it.file = it.file or item_file(it, file_name(it.url, kind, ctype))
       local secs = radio_secs()
       if kind == "stream" or kind == "hls" then
         it.minutes = math.floor(secs / 60)
@@ -709,16 +775,47 @@ start_next = function()
   end
 end
 
-local function enqueue(url, record)
+local function enqueue(url, record, target)
   url = trim(url)
   if not url:match("^https?://%S+$") then return toast("Not an http(s) URL: " .. url:sub(1, 80)) end
+  if type(target) == "string" then
+    target = trim(target)
+    if target == "" then target = nil end
+  end
+  if target ~= nil then
+    local err = target_error(target)
+    if err then
+      -- Report a failed download so Vivi (and vivi-mcp) gets the reason.
+      local it = { id = next_id, url = url, kind = classify(url), state = "failed", added = os.time(),
+        error = err, record = record or nil, target = type(target) == "string" and target or "" }
+      next_id = next_id + 1
+      queue[#queue + 1] = it
+      report(it)
+      save()
+      toast("Download failed: " .. err, 8)
+      return
+    end
+  end
   -- mpv knows the playing item is live (radio): record it rather than download forever.
   if not record and playing_live(url) then record = true end
+  local function normalized(dir)
+    while #dir > 1 and (dir:sub(-1) == "/" or (windows and dir:sub(-1) == string.char(92))) do
+      if windows and #dir == 3 and dir:match("^%a:") then break end
+      dir = dir:sub(1, -2)
+    end
+    return dir
+  end
   for _, it in ipairs(queue) do
-    if it.url == url and it.state ~= "done" and it.state ~= "failed" then return toast("Already in the queue") end
+    if it.url == url and it.state ~= "done" and it.state ~= "failed" then
+      -- The same URL can be downloaded to different directories at the same time.
+      if (it.target == nil and target == nil)
+          or normalized(item_folder(it)) == normalized(target or folder()) then
+        return toast("Already in the queue")
+      end
+    end
   end
   local it = { id = next_id, url = url, kind = classify(url), state = "pending", added = os.time(),
-    record = record or nil }
+    record = record or nil, target = target }
   next_id = next_id + 1
   queue[#queue + 1] = it
   report(it)
@@ -905,7 +1002,7 @@ mp.register_script_message("add-current", function()
   local p = mp.get_property("path", "") or ""
   if p:match("^https?://") then enqueue(p) else toast("The playing item is not an online URL") end
 end)
-mp.register_script_message("enqueue", function(url) enqueue(url) end)
+mp.register_script_message("enqueue", function(url, target) enqueue(url, nil, target) end)
 mp.register_script_message("record", record)
 mp.register_script_message("add-clipboard", add_clipboard_or_current)
 mp.register_script_message("show", show)
